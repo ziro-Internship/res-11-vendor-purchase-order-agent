@@ -24,4 +24,3 @@
 - One item per PO; no partial or split deliveries, returns or credit notes.
 - No batch numbers, expiry dates or item specifications.
 - Invoice GST arithmetic is not independently validated.
-- `sample.json` is left over from the template and is still used by the example tools.

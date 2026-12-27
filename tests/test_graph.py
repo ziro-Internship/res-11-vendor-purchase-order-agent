@@ -9,21 +9,21 @@ def run(graph, thread, text):
 
 
 def test_lookup_runs_end_to_end():
-    out = run(build_graph(OfflineLLM()), "t1", "find Hyderabad")
+    out = run(build_graph(OfflineLLM()), "t1", "find gloves")
     assert "Here is what I found" in out["messages"][-1].content
     assert not out.get("pending_action")
 
 
 def test_risky_tool_waits_for_approval():
     graph = build_graph(OfflineLLM())
-    out = run(graph, "t2", "send Ravi: your order is ready")
+    out = run(graph, "t2", "send V001: your order is ready")
     assert out["pending_action"]["name"] == "send_message"
 
     config = {"configurable": {"thread_id": "t2"}}
     graph.update_state(config, {"approved": True}, as_node="agent")
     out = graph.invoke(None, config)
     assert not out.get("pending_action")
-    assert "(demo) message to Ravi" in out["messages"][-1].content
+    assert "(demo) message recorded for V001" in out["messages"][-1].content
 
 
 def test_plain_question_gets_an_answer():

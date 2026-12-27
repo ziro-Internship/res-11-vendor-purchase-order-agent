@@ -10,7 +10,7 @@ def test_health():
 
 
 def test_chat_and_approve():
-    r = client.post("/chat", json={"thread_id": "api1", "message": "send Asha: meeting at 5"}).json()
+    r = client.post("/chat", json={"thread_id": "api1", "message": "send V001: meeting at 5"}).json()
     assert r["pending_action"]["name"] == "send_message"
     r = client.post("/approve", json={"thread_id": "api1", "approve": True}).json()
-    assert "(demo) message to Asha" in r["reply"]
+    assert "(demo) message recorded for V001" in r["reply"]
