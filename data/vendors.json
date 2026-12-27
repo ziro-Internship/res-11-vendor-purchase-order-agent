@@ -1,0 +1,182 @@
+[
+ {
+  "vendor_id": "V001",
+  "name": "Choudhury Surgicals (synthetic)",
+  "city": "Hyderabad",
+  "state_code": "36",
+  "gstin": "36ZZZCA4506H1Z9",
+  "email": "v001@example.com",
+  "approved": true
+ },
+ {
+  "vendor_id": "V002",
+  "name": "Bakshi Surgicals (synthetic)",
+  "city": "Warangal",
+  "state_code": "36",
+  "gstin": "36ZZZCE1679V1Z0",
+  "email": "v002@example.com",
+  "approved": true
+ },
+ {
+  "vendor_id": "V003",
+  "name": "Maharaj Surgicals (synthetic)",
+  "city": "Pune",
+  "state_code": "27",
+  "gstin": "27ZZZCC9674N1Z6",
+  "email": "v003@example.com",
+  "approved": true
+ },
+ {
+  "vendor_id": "V004",
+  "name": "Konda Surgicals (synthetic)",
+  "city": "Hyderabad",
+  "state_code": "36",
+  "gstin": "36ZZZCA1535G1ZC",
+  "email": "v004@example.com",
+  "approved": true
+ },
+ {
+  "vendor_id": "V005",
+  "name": "Kapoor Surgicals (synthetic)",
+  "city": "Warangal",
+  "state_code": "36",
+  "gstin": "36ZZZCQ9863A1ZL",
+  "email": "v005@example.com",
+  "approved": true
+ },
+ {
+  "vendor_id": "V006",
+  "name": "Dewan Surgicals (synthetic)",
+  "city": "Pune",
+  "state_code": "27",
+  "gstin": "27ZZZCG8928N1Z7",
+  "email": "v006@example.com",
+  "approved": true
+ },
+ {
+  "vendor_id": "V007",
+  "name": "Chaudry Surgicals (synthetic)",
+  "city": "Warangal",
+  "state_code": "36",
+  "gstin": "36ZZZCO9654I1Z9",
+  "email": "v007@example.com",
+  "approved": false
+ },
+ {
+  "vendor_id": "V008",
+  "name": "Chahal Surgicals (synthetic)",
+  "city": "Hyderabad",
+  "state_code": "36",
+  "gstin": "36ZZZCY2615W1ZS",
+  "email": "v008@example.com",
+  "approved": true
+ },
+ {
+  "vendor_id": "V009",
+  "name": "Sami Surgicals (synthetic)",
+  "city": "Chennai",
+  "state_code": "33",
+  "gstin": "33ZZZCK4552E1Z5",
+  "email": "v009@example.com",
+  "approved": true
+ },
+ {
+  "vendor_id": "V010",
+  "name": "Balay Surgicals (synthetic)",
+  "city": "Warangal",
+  "state_code": "36",
+  "gstin": "36ZZZCY5514D1ZR",
+  "email": "v010@example.com",
+  "approved": true
+ },
+ {
+  "vendor_id": "V011",
+  "name": "Balan Surgicals (synthetic)",
+  "city": "Hyderabad",
+  "state_code": "36",
+  "gstin": "36ZZZCM1584L1ZG",
+  "email": "v011@example.com",
+  "approved": true
+ },
+ {
+  "vendor_id": "V012",
+  "name": "Chander Surgicals (synthetic)",
+  "city": "Bengaluru",
+  "state_code": "29",
+  "gstin": "29ZZZCT4333Z1ZJ",
+  "email": "v012@example.com",
+  "approved": true
+ },
+ {
+  "vendor_id": "V013",
+  "name": "Kamdar Surgicals (synthetic)",
+  "city": "Hyderabad",
+  "state_code": "36",
+  "gstin": "36ZZZCX7527R1ZQ",
+  "email": "v013@example.com",
+  "approved": true
+ },
+ {
+  "vendor_id": "V014",
+  "name": "Kaul Surgicals (synthetic)",
+  "city": "Hyderabad",
+  "state_code": "36",
+  "gstin": "36ZZZCM1291R1Z8",
+  "email": "v014@example.com",
+  "approved": false
+ },
+ {
+  "vendor_id": "V015",
+  "name": "Tiwari Surgicals (synthetic)",
+  "city": "Bengaluru",
+  "state_code": "29",
+  "gstin": "29ZZZCU5925S1ZO",
+  "email": "v015@example.com",
+  "approved": true
+ },
+ {
+  "vendor_id": "V016",
+  "name": "Bala Surgicals (synthetic)",
+  "city": "Warangal",
+  "state_code": "36",
+  "gstin": "36ZZZCW1139B1Z0",
+  "email": "v016@example.com",
+  "approved": true
+ },
+ {
+  "vendor_id": "V017",
+  "name": "Issac Surgicals (synthetic)",
+  "city": "Warangal",
+  "state_code": "36",
+  "gstin": "36ZZZCY4741C1ZQ",
+  "email": "v017@example.com",
+  "approved": true
+ },
+ {
+  "vendor_id": "V018",
+  "name": "Saini Surgicals (synthetic)",
+  "city": "Warangal",
+  "state_code": "36",
+  "gstin": "36ZZZCD6227I1ZX",
+  "email": "v018@example.com",
+  "approved": true
+ },
+ {
+  "vendor_id": "V019",
+  "name": "Kannan Surgicals (synthetic)",
+  "city": "Chennai",
+  "state_code": "33",
+  "gstin": "33ZZZCU5977F1ZE",
+  "email": "v019@example.com",
+  "approved": true
+ },
+ {
+  "vendor_id": "V020",
+  "name": "Sen Surgicals (synthetic)",
+  "city": "Bengaluru",
+  "state_code": "29",
+  "gstin": "29ZZZCL3432V1Z1",
+  "email": "v020@example.com",
+  "approved": true
+ }
+]

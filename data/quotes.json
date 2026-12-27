@@ -1,0 +1,650 @@
+[
+ {
+  "quote_id": "Q0001",
+  "vendor_id": "V009",
+  "item_id": "I001",
+  "unit_price_paise": 1962,
+  "lead_days": 5,
+  "available_qty": 4500,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0002",
+  "vendor_id": "V003",
+  "item_id": "I001",
+  "unit_price_paise": 2160,
+  "lead_days": 4,
+  "available_qty": 4800,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0003",
+  "vendor_id": "V006",
+  "item_id": "I001",
+  "unit_price_paise": 1890,
+  "lead_days": 1,
+  "available_qty": 1900,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0004",
+  "vendor_id": "V008",
+  "item_id": "I001",
+  "unit_price_paise": 1566,
+  "lead_days": 6,
+  "available_qty": 3000,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0005",
+  "vendor_id": "V018",
+  "item_id": "I001",
+  "unit_price_paise": 1836,
+  "lead_days": 2,
+  "available_qty": 1800,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0006",
+  "vendor_id": "V017",
+  "item_id": "I001",
+  "unit_price_paise": 1890,
+  "lead_days": 4,
+  "available_qty": 4600,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0007",
+  "vendor_id": "V016",
+  "item_id": "I002",
+  "unit_price_paise": 200,
+  "lead_days": 9,
+  "available_qty": 3900,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0008",
+  "vendor_id": "V013",
+  "item_id": "I002",
+  "unit_price_paise": 202,
+  "lead_days": 10,
+  "available_qty": 3200,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0009",
+  "vendor_id": "V015",
+  "item_id": "I002",
+  "unit_price_paise": 220,
+  "lead_days": 6,
+  "available_qty": 1900,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0010",
+  "vendor_id": "V005",
+  "item_id": "I002",
+  "unit_price_paise": 186,
+  "lead_days": 9,
+  "available_qty": 3600,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0011",
+  "vendor_id": "V009",
+  "item_id": "I002",
+  "unit_price_paise": 180,
+  "lead_days": 1,
+  "available_qty": 1200,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0012",
+  "vendor_id": "V003",
+  "item_id": "I002",
+  "unit_price_paise": 188,
+  "lead_days": 3,
+  "available_qty": 4800,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0013",
+  "vendor_id": "V014",
+  "item_id": "I003",
+  "unit_price_paise": 454,
+  "lead_days": 9,
+  "available_qty": 500,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0014",
+  "vendor_id": "V003",
+  "item_id": "I003",
+  "unit_price_paise": 414,
+  "lead_days": 9,
+  "available_qty": 2200,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0015",
+  "vendor_id": "V013",
+  "item_id": "I003",
+  "unit_price_paise": 477,
+  "lead_days": 2,
+  "available_qty": 2300,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0016",
+  "vendor_id": "V018",
+  "item_id": "I003",
+  "unit_price_paise": 504,
+  "lead_days": 3,
+  "available_qty": 3400,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0017",
+  "vendor_id": "V015",
+  "item_id": "I003",
+  "unit_price_paise": 382,
+  "lead_days": 5,
+  "available_qty": 3700,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0018",
+  "vendor_id": "V009",
+  "item_id": "I003",
+  "unit_price_paise": 432,
+  "lead_days": 9,
+  "available_qty": 1100,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0019",
+  "vendor_id": "V010",
+  "item_id": "I004",
+  "unit_price_paise": 2090,
+  "lead_days": 9,
+  "available_qty": 3800,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0020",
+  "vendor_id": "V017",
+  "item_id": "I004",
+  "unit_price_paise": 1870,
+  "lead_days": 10,
+  "available_qty": 2500,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0021",
+  "vendor_id": "V007",
+  "item_id": "I004",
+  "unit_price_paise": 2552,
+  "lead_days": 1,
+  "available_qty": 1200,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0022",
+  "vendor_id": "V005",
+  "item_id": "I004",
+  "unit_price_paise": 2376,
+  "lead_days": 5,
+  "available_qty": 2000,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0023",
+  "vendor_id": "V012",
+  "item_id": "I004",
+  "unit_price_paise": 1936,
+  "lead_days": 4,
+  "available_qty": 4100,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0024",
+  "vendor_id": "V013",
+  "item_id": "I004",
+  "unit_price_paise": 1980,
+  "lead_days": 2,
+  "available_qty": 3600,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0025",
+  "vendor_id": "V003",
+  "item_id": "I005",
+  "unit_price_paise": 1710,
+  "lead_days": 5,
+  "available_qty": 3800,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0026",
+  "vendor_id": "V018",
+  "item_id": "I005",
+  "unit_price_paise": 2016,
+  "lead_days": 4,
+  "available_qty": 3900,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0027",
+  "vendor_id": "V005",
+  "item_id": "I005",
+  "unit_price_paise": 1746,
+  "lead_days": 5,
+  "available_qty": 3000,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0028",
+  "vendor_id": "V019",
+  "item_id": "I005",
+  "unit_price_paise": 1944,
+  "lead_days": 8,
+  "available_qty": 3800,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0029",
+  "vendor_id": "V016",
+  "item_id": "I005",
+  "unit_price_paise": 2034,
+  "lead_days": 2,
+  "available_qty": 2000,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0030",
+  "vendor_id": "V009",
+  "item_id": "I005",
+  "unit_price_paise": 1782,
+  "lead_days": 2,
+  "available_qty": 2600,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0031",
+  "vendor_id": "V001",
+  "item_id": "I006",
+  "unit_price_paise": 3115,
+  "lead_days": 1,
+  "available_qty": 1900,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0032",
+  "vendor_id": "V019",
+  "item_id": "I006",
+  "unit_price_paise": 3115,
+  "lead_days": 1,
+  "available_qty": 2600,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0033",
+  "vendor_id": "V018",
+  "item_id": "I006",
+  "unit_price_paise": 3115,
+  "lead_days": 9,
+  "available_qty": 2000,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0034",
+  "vendor_id": "V008",
+  "item_id": "I006",
+  "unit_price_paise": 3570,
+  "lead_days": 8,
+  "available_qty": 1800,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0035",
+  "vendor_id": "V017",
+  "item_id": "I006",
+  "unit_price_paise": 4165,
+  "lead_days": 3,
+  "available_qty": 4100,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0036",
+  "vendor_id": "V020",
+  "item_id": "I006",
+  "unit_price_paise": 4025,
+  "lead_days": 4,
+  "available_qty": 3500,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0037",
+  "vendor_id": "V014",
+  "item_id": "I007",
+  "unit_price_paise": 1344,
+  "lead_days": 7,
+  "available_qty": 3400,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0038",
+  "vendor_id": "V007",
+  "item_id": "I007",
+  "unit_price_paise": 1056,
+  "lead_days": 2,
+  "available_qty": 800,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0039",
+  "vendor_id": "V004",
+  "item_id": "I007",
+  "unit_price_paise": 1320,
+  "lead_days": 6,
+  "available_qty": 1100,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0040",
+  "vendor_id": "V018",
+  "item_id": "I007",
+  "unit_price_paise": 1200,
+  "lead_days": 4,
+  "available_qty": 1700,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0041",
+  "vendor_id": "V020",
+  "item_id": "I007",
+  "unit_price_paise": 1428,
+  "lead_days": 8,
+  "available_qty": 1300,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0042",
+  "vendor_id": "V006",
+  "item_id": "I007",
+  "unit_price_paise": 1344,
+  "lead_days": 3,
+  "available_qty": 2200,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0043",
+  "vendor_id": "V015",
+  "item_id": "I008",
+  "unit_price_paise": 21420,
+  "lead_days": 1,
+  "available_qty": 1000,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0044",
+  "vendor_id": "V008",
+  "item_id": "I008",
+  "unit_price_paise": 18000,
+  "lead_days": 3,
+  "available_qty": 3100,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0045",
+  "vendor_id": "V003",
+  "item_id": "I008",
+  "unit_price_paise": 20880,
+  "lead_days": 8,
+  "available_qty": 1800,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0046",
+  "vendor_id": "V020",
+  "item_id": "I008",
+  "unit_price_paise": 19800,
+  "lead_days": 1,
+  "available_qty": 1500,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0047",
+  "vendor_id": "V004",
+  "item_id": "I008",
+  "unit_price_paise": 19620,
+  "lead_days": 1,
+  "available_qty": 2900,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0048",
+  "vendor_id": "V001",
+  "item_id": "I008",
+  "unit_price_paise": 18180,
+  "lead_days": 8,
+  "available_qty": 2300,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0049",
+  "vendor_id": "V014",
+  "item_id": "I009",
+  "unit_price_paise": 8820,
+  "lead_days": 1,
+  "available_qty": 4200,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0050",
+  "vendor_id": "V018",
+  "item_id": "I009",
+  "unit_price_paise": 10710,
+  "lead_days": 1,
+  "available_qty": 2500,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0051",
+  "vendor_id": "V016",
+  "item_id": "I009",
+  "unit_price_paise": 7920,
+  "lead_days": 1,
+  "available_qty": 4200,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0052",
+  "vendor_id": "V005",
+  "item_id": "I009",
+  "unit_price_paise": 10350,
+  "lead_days": 9,
+  "available_qty": 3800,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0053",
+  "vendor_id": "V007",
+  "item_id": "I009",
+  "unit_price_paise": 8550,
+  "lead_days": 1,
+  "available_qty": 3700,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0054",
+  "vendor_id": "V017",
+  "item_id": "I009",
+  "unit_price_paise": 8100,
+  "lead_days": 3,
+  "available_qty": 900,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0055",
+  "vendor_id": "V020",
+  "item_id": "I010",
+  "unit_price_paise": 14000,
+  "lead_days": 10,
+  "available_qty": 4300,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0056",
+  "vendor_id": "V003",
+  "item_id": "I010",
+  "unit_price_paise": 12180,
+  "lead_days": 10,
+  "available_qty": 1000,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0057",
+  "vendor_id": "V008",
+  "item_id": "I010",
+  "unit_price_paise": 15540,
+  "lead_days": 10,
+  "available_qty": 4100,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0058",
+  "vendor_id": "V013",
+  "item_id": "I010",
+  "unit_price_paise": 16520,
+  "lead_days": 6,
+  "available_qty": 2100,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0059",
+  "vendor_id": "V004",
+  "item_id": "I010",
+  "unit_price_paise": 13720,
+  "lead_days": 6,
+  "available_qty": 2000,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0060",
+  "vendor_id": "V015",
+  "item_id": "I010",
+  "unit_price_paise": 14140,
+  "lead_days": 7,
+  "available_qty": 1300,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0061",
+  "vendor_id": "V010",
+  "item_id": "I011",
+  "unit_price_paise": 5915,
+  "lead_days": 2,
+  "available_qty": 3900,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0062",
+  "vendor_id": "V015",
+  "item_id": "I011",
+  "unit_price_paise": 6370,
+  "lead_days": 9,
+  "available_qty": 2100,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0063",
+  "vendor_id": "V011",
+  "item_id": "I011",
+  "unit_price_paise": 6045,
+  "lead_days": 6,
+  "available_qty": 900,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0064",
+  "vendor_id": "V003",
+  "item_id": "I011",
+  "unit_price_paise": 6500,
+  "lead_days": 6,
+  "available_qty": 2300,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0065",
+  "vendor_id": "V001",
+  "item_id": "I011",
+  "unit_price_paise": 6175,
+  "lead_days": 8,
+  "available_qty": 3900,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0066",
+  "vendor_id": "V008",
+  "item_id": "I011",
+  "unit_price_paise": 6760,
+  "lead_days": 10,
+  "available_qty": 4600,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0067",
+  "vendor_id": "V017",
+  "item_id": "I012",
+  "unit_price_paise": 23250,
+  "lead_days": 5,
+  "available_qty": 1200,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0068",
+  "vendor_id": "V001",
+  "item_id": "I012",
+  "unit_price_paise": 22750,
+  "lead_days": 9,
+  "available_qty": 1400,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0069",
+  "vendor_id": "V018",
+  "item_id": "I012",
+  "unit_price_paise": 25500,
+  "lead_days": 5,
+  "available_qty": 4300,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0070",
+  "vendor_id": "V010",
+  "item_id": "I012",
+  "unit_price_paise": 24500,
+  "lead_days": 6,
+  "available_qty": 1800,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0071",
+  "vendor_id": "V004",
+  "item_id": "I012",
+  "unit_price_paise": 25250,
+  "lead_days": 9,
+  "available_qty": 3600,
+  "valid_until": "2027-03-31"
+ },
+ {
+  "quote_id": "Q0072",
+  "vendor_id": "V015",
+  "item_id": "I012",
+  "unit_price_paise": 25250,
+  "lead_days": 1,
+  "available_qty": 1000,
+  "valid_until": "2027-03-31"
+ }
+]
