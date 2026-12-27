@@ -22,13 +22,18 @@ class OfflineLLM:
             return AIMessage(content=f"Here is what I found: {last.content}")
         text = last.content if isinstance(last, HumanMessage) else ""
         text = text if isinstance(text, str) else str(text)
-        found = re.search(r"(?:find|look ?up|search)\s+(.+)", text, re.I)
-        if found:
-            return _call("lookup_record", {"query": found.group(1).strip(" .?!")})
-        sent = re.search(r"(?:send|message)\s+(\w+)\s*[:,-]\s*(.+)", text, re.I)
+        paid = re.search(r"\bpay\s+(INV\d+)\s+(\d+)", text, re.I)
+        if paid:
+            return _call("execute_payment", {"invoice_id": paid.group(1), "amount_paise": int(paid.group(2))})
+        sent = re.search(r"(?:send|message)\s+(V\d+)\s*[:,-]\s*(.+)", text, re.I)
         if sent:
-            return _call("send_message", {"to": sent.group(1), "text": sent.group(2).strip()})
-        return AIMessage(content="I can look up records ('find <name or city>') or send a message ('send <name>: <text>').")
+            return _call("send_message", {"vendor_id": sent.group(1), "text": sent.group(2).strip()})
+        found = re.search(r"(?:find|look ?up|search)\s+(vendor\s+)?(.+)", text, re.I)
+        if found:
+            tool = "search_vendors" if found.group(1) else "search_items"
+            return _call(tool, {"query": found.group(2).strip(" .?!")})
+        return AIMessage(content="I can look up items ('find <name>') or vendors ('find vendor <name>'), "
+                                 "message a vendor ('send <vendor ID>: <text>') or pay ('pay <invoice ID> <paise>').")
 
 
 def _call(name: str, args: dict) -> AIMessage:
