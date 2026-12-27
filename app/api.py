@@ -1,10 +1,11 @@
 """HTTP API for your agent (Day 12). Run: uvicorn app.api:app --reload"""
 from dotenv import load_dotenv
 from fastapi import FastAPI
-from langchain_core.messages import HumanMessage
 from pydantic import BaseModel, Field
 
-from app.graph import build_graph, reject
+from app.graph import build_graph
+from app.schemas import AgentReply
+from app.service import ask, decide
 
 load_dotenv()
 app = FastAPI(title="Agent API")
@@ -26,21 +27,11 @@ def health():
     return {"ok": True}
 
 
-@app.post("/chat")
+@app.post("/chat", response_model=AgentReply)
 def chat(body: ChatIn):
-    out = graph.invoke({"messages": [HumanMessage(content=body.message)]}, {"configurable": {"thread_id": body.thread_id}})
-    return {"reply": out["messages"][-1].content, "pending_action": out.get("pending_action")}
+    return ask(graph, body.thread_id, body.message)
 
 
-@app.post("/approve")
+@app.post("/approve", response_model=AgentReply)
 def approve(body: ApproveIn):
-    config = {"configurable": {"thread_id": body.thread_id}}
-    if not graph.get_state(config).values.get("pending_action"):
-        return {"reply": "There is nothing waiting for approval.", "pending_action": None}
-    if not body.approve:
-        reject(graph, config)
-        return {"reply": "Okay, I won't do that.", "pending_action": None}
-    # Run the waiting tool call, then let the agent answer.
-    graph.update_state(config, {"approved": True}, as_node="agent")
-    out = graph.invoke(None, config)
-    return {"reply": out["messages"][-1].content, "pending_action": out.get("pending_action")}
+    return decide(graph, body.thread_id, body.approve)

@@ -6,7 +6,7 @@
 - approval: risky tools (NEEDS_APPROVAL) stop here until state["approved"] is True.
 - tools:    runs the tool and gives the result back to the agent.
 """
-from pathlib import Path
+import logging
 
 from langchain_core.messages import AIMessage, SystemMessage, ToolMessage
 from langgraph.checkpoint.memory import MemorySaver
@@ -14,10 +14,25 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
 
 from app.llm import get_llm
+from app.prompts import load_system_prompt
 from app.state import AgentState
 from app.tools import NEEDS_APPROVAL, TOOLS
 
-SYSTEM_PROMPT = (Path(__file__).parent / "prompts" / "system.md").read_text(encoding="utf-8")
+log = logging.getLogger(__name__)
+TOOLS_BY_NAME = {t.name: t for t in TOOLS}
+
+
+def _tool_error(e: Exception) -> str:
+    log.warning("Tool failed: %r", e)
+    return "Tool error: the call failed or had missing or invalid arguments. Check the details with the user."
+
+
+def _invalid_args(call: dict) -> bool:
+    try:
+        TOOLS_BY_NAME[call["name"]].args_schema.model_validate(call["args"])
+    except ValueError:
+        return True
+    return False
 
 
 def _refuse(calls, reason: str) -> list[ToolMessage]:
@@ -38,7 +53,12 @@ def build_graph(llm=None, checkpointer=None):
     model = (llm or get_llm()).bind_tools(TOOLS)
 
     def agent(state: AgentState):
-        reply = model.invoke([SystemMessage(content=SYSTEM_PROMPT), *state["messages"]])
+        try:
+            reply = model.invoke([SystemMessage(content=load_system_prompt()), *state["messages"]])
+        except Exception:
+            log.exception("LLM call failed")
+            reply = AIMessage(content="I couldn't reach the language model. Check any action's result before retrying.",
+                              additional_kwargs={"llm_error": True})
         return {"messages": [reply]}
 
     def after_agent(state: AgentState):
@@ -51,6 +71,13 @@ def build_graph(llm=None, checkpointer=None):
         if risky and len(calls) > 1:
             # One approval must cover exactly one call, so refuse the whole batch.
             refused = _refuse(calls, "Not executed. Call an action that needs approval on its own, one at a time.")
+            for message in refused:
+                message.status = "error"
+            return {"messages": refused, "pending_action": None, "approved": False}
+        if risky and _invalid_args(risky[0]):
+            # Don't ask a person to approve a call that cannot run.
+            refused = [ToolMessage(content="Missing or invalid arguments. Not executed.", tool_call_id=c["id"],
+                                   name=c["name"], status="error") for c in calls]
             return {"messages": refused, "pending_action": None, "approved": False}
         if risky and not state.get("approved"):
             return {"pending_action": risky[0]}
@@ -64,7 +91,7 @@ def build_graph(llm=None, checkpointer=None):
     g = StateGraph(AgentState)
     g.add_node("agent", agent)
     g.add_node("approval", approval)
-    g.add_node("tools", ToolNode(TOOLS))
+    g.add_node("tools", ToolNode(TOOLS, handle_tool_errors=_tool_error))
     g.add_edge(START, "agent")
     g.add_conditional_edges("agent", after_agent, ["approval", END])
     g.add_conditional_edges("approval", after_approval, ["tools", "agent", END])
