@@ -1,0 +1,802 @@
+[
+ {
+  "reorder_id": "R0001",
+  "item_id": "I011",
+  "qty": 300,
+  "need_by": "2026-11-08",
+  "approved_on": "2026-10-25",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0002",
+  "item_id": "I001",
+  "qty": 350,
+  "need_by": "2026-09-15",
+  "approved_on": "2026-09-01",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0003",
+  "item_id": "I003",
+  "qty": 300,
+  "need_by": "2026-12-05",
+  "approved_on": "2026-11-21",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0004",
+  "item_id": "I003",
+  "qty": 500,
+  "need_by": "2026-11-10",
+  "approved_on": "2026-10-27",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0005",
+  "item_id": "I012",
+  "qty": 500,
+  "need_by": "2026-11-08",
+  "approved_on": "2026-10-25",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0006",
+  "item_id": "I001",
+  "qty": 150,
+  "need_by": "2026-09-29",
+  "approved_on": "2026-09-15",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0007",
+  "item_id": "I012",
+  "qty": 500,
+  "need_by": "2026-10-04",
+  "approved_on": "2026-09-20",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0008",
+  "item_id": "I001",
+  "qty": 500,
+  "need_by": "2026-11-01",
+  "approved_on": "2026-10-18",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0009",
+  "item_id": "I003",
+  "qty": 200,
+  "need_by": "2026-11-09",
+  "approved_on": "2026-10-26",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0010",
+  "item_id": "I001",
+  "qty": 350,
+  "need_by": "2026-10-24",
+  "approved_on": "2026-10-10",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0011",
+  "item_id": "I001",
+  "qty": 250,
+  "need_by": "2026-10-30",
+  "approved_on": "2026-10-16",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0012",
+  "item_id": "I011",
+  "qty": 150,
+  "need_by": "2026-10-16",
+  "approved_on": "2026-10-02",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0013",
+  "item_id": "I006",
+  "qty": 400,
+  "need_by": "2026-11-25",
+  "approved_on": "2026-11-11",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0014",
+  "item_id": "I010",
+  "qty": 250,
+  "need_by": "2026-10-04",
+  "approved_on": "2026-09-20",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0015",
+  "item_id": "I003",
+  "qty": 400,
+  "need_by": "2026-10-07",
+  "approved_on": "2026-09-23",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0016",
+  "item_id": "I001",
+  "qty": 350,
+  "need_by": "2026-10-07",
+  "approved_on": "2026-09-23",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0017",
+  "item_id": "I007",
+  "qty": 250,
+  "need_by": "2026-12-09",
+  "approved_on": "2026-11-25",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0018",
+  "item_id": "I005",
+  "qty": 150,
+  "need_by": "2026-10-05",
+  "approved_on": "2026-09-21",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0019",
+  "item_id": "I007",
+  "qty": 450,
+  "need_by": "2026-09-19",
+  "approved_on": "2026-09-05",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0020",
+  "item_id": "I004",
+  "qty": 450,
+  "need_by": "2026-10-10",
+  "approved_on": "2026-09-26",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0021",
+  "item_id": "I006",
+  "qty": 250,
+  "need_by": "2026-10-24",
+  "approved_on": "2026-10-10",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0022",
+  "item_id": "I004",
+  "qty": 250,
+  "need_by": "2026-09-18",
+  "approved_on": "2026-09-04",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0023",
+  "item_id": "I007",
+  "qty": 300,
+  "need_by": "2026-10-27",
+  "approved_on": "2026-10-13",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0024",
+  "item_id": "I002",
+  "qty": 350,
+  "need_by": "2026-10-20",
+  "approved_on": "2026-10-06",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0025",
+  "item_id": "I011",
+  "qty": 400,
+  "need_by": "2026-11-19",
+  "approved_on": "2026-11-05",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0026",
+  "item_id": "I011",
+  "qty": 350,
+  "need_by": "2026-11-22",
+  "approved_on": "2026-11-08",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0027",
+  "item_id": "I001",
+  "qty": 300,
+  "need_by": "2026-09-29",
+  "approved_on": "2026-09-15",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0028",
+  "item_id": "I003",
+  "qty": 300,
+  "need_by": "2026-11-28",
+  "approved_on": "2026-11-14",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0029",
+  "item_id": "I001",
+  "qty": 400,
+  "need_by": "2026-09-28",
+  "approved_on": "2026-09-14",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0030",
+  "item_id": "I006",
+  "qty": 400,
+  "need_by": "2026-10-25",
+  "approved_on": "2026-10-11",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0031",
+  "item_id": "I010",
+  "qty": 150,
+  "need_by": "2026-11-19",
+  "approved_on": "2026-11-05",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0032",
+  "item_id": "I007",
+  "qty": 250,
+  "need_by": "2026-11-27",
+  "approved_on": "2026-11-13",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0033",
+  "item_id": "I005",
+  "qty": 400,
+  "need_by": "2026-09-20",
+  "approved_on": "2026-09-06",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0034",
+  "item_id": "I001",
+  "qty": 500,
+  "need_by": "2026-11-20",
+  "approved_on": "2026-11-06",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0035",
+  "item_id": "I011",
+  "qty": 250,
+  "need_by": "2026-12-09",
+  "approved_on": "2026-11-25",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0036",
+  "item_id": "I006",
+  "qty": 150,
+  "need_by": "2026-11-09",
+  "approved_on": "2026-10-26",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0037",
+  "item_id": "I011",
+  "qty": 350,
+  "need_by": "2026-10-27",
+  "approved_on": "2026-10-13",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0038",
+  "item_id": "I011",
+  "qty": 300,
+  "need_by": "2026-09-30",
+  "approved_on": "2026-09-16",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0039",
+  "item_id": "I009",
+  "qty": 400,
+  "need_by": "2026-10-24",
+  "approved_on": "2026-10-10",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0040",
+  "item_id": "I006",
+  "qty": 300,
+  "need_by": "2026-11-05",
+  "approved_on": "2026-10-22",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0041",
+  "item_id": "I009",
+  "qty": 250,
+  "need_by": "2026-10-01",
+  "approved_on": "2026-09-17",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0042",
+  "item_id": "I007",
+  "qty": 400,
+  "need_by": "2026-12-09",
+  "approved_on": "2026-11-25",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0043",
+  "item_id": "I011",
+  "qty": 300,
+  "need_by": "2026-10-07",
+  "approved_on": "2026-09-23",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0044",
+  "item_id": "I007",
+  "qty": 100,
+  "need_by": "2026-11-24",
+  "approved_on": "2026-11-10",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0045",
+  "item_id": "I005",
+  "qty": 250,
+  "need_by": "2026-10-21",
+  "approved_on": "2026-10-07",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0046",
+  "item_id": "I007",
+  "qty": 350,
+  "need_by": "2026-11-28",
+  "approved_on": "2026-11-14",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0047",
+  "item_id": "I008",
+  "qty": 450,
+  "need_by": "2026-11-10",
+  "approved_on": "2026-10-27",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0048",
+  "item_id": "I011",
+  "qty": 500,
+  "need_by": "2026-10-12",
+  "approved_on": "2026-09-28",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0049",
+  "item_id": "I008",
+  "qty": 150,
+  "need_by": "2026-10-06",
+  "approved_on": "2026-09-22",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0050",
+  "item_id": "I005",
+  "qty": 350,
+  "need_by": "2026-11-19",
+  "approved_on": "2026-11-05",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0051",
+  "item_id": "I002",
+  "qty": 300,
+  "need_by": "2026-10-15",
+  "approved_on": "2026-10-01",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0052",
+  "item_id": "I004",
+  "qty": 200,
+  "need_by": "2026-10-10",
+  "approved_on": "2026-09-26",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0053",
+  "item_id": "I001",
+  "qty": 250,
+  "need_by": "2026-09-20",
+  "approved_on": "2026-09-06",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0054",
+  "item_id": "I008",
+  "qty": 150,
+  "need_by": "2026-12-02",
+  "approved_on": "2026-11-18",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0055",
+  "item_id": "I008",
+  "qty": 250,
+  "need_by": "2026-11-07",
+  "approved_on": "2026-10-24",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0056",
+  "item_id": "I012",
+  "qty": 400,
+  "need_by": "2026-12-13",
+  "approved_on": "2026-11-29",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0057",
+  "item_id": "I008",
+  "qty": 250,
+  "need_by": "2026-11-05",
+  "approved_on": "2026-10-22",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0058",
+  "item_id": "I003",
+  "qty": 100,
+  "need_by": "2026-12-07",
+  "approved_on": "2026-11-23",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0059",
+  "item_id": "I002",
+  "qty": 250,
+  "need_by": "2026-11-08",
+  "approved_on": "2026-10-25",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0060",
+  "item_id": "I003",
+  "qty": 500,
+  "need_by": "2026-12-13",
+  "approved_on": "2026-11-29",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0061",
+  "item_id": "I008",
+  "qty": 500,
+  "need_by": "2026-09-21",
+  "approved_on": "2026-09-07",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0062",
+  "item_id": "I004",
+  "qty": 450,
+  "need_by": "2026-09-30",
+  "approved_on": "2026-09-16",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0063",
+  "item_id": "I003",
+  "qty": 500,
+  "need_by": "2026-11-13",
+  "approved_on": "2026-10-30",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0064",
+  "item_id": "I009",
+  "qty": 350,
+  "need_by": "2026-11-30",
+  "approved_on": "2026-11-16",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0065",
+  "item_id": "I008",
+  "qty": 500,
+  "need_by": "2026-12-02",
+  "approved_on": "2026-11-18",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0066",
+  "item_id": "I007",
+  "qty": 450,
+  "need_by": "2026-11-24",
+  "approved_on": "2026-11-10",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0067",
+  "item_id": "I003",
+  "qty": 450,
+  "need_by": "2026-11-14",
+  "approved_on": "2026-10-31",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0068",
+  "item_id": "I005",
+  "qty": 300,
+  "need_by": "2026-10-16",
+  "approved_on": "2026-10-02",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0069",
+  "item_id": "I009",
+  "qty": 250,
+  "need_by": "2026-11-16",
+  "approved_on": "2026-11-02",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0070",
+  "item_id": "I005",
+  "qty": 150,
+  "need_by": "2026-11-10",
+  "approved_on": "2026-10-27",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0071",
+  "item_id": "I012",
+  "qty": 250,
+  "need_by": "2026-10-21",
+  "approved_on": "2026-10-07",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0072",
+  "item_id": "I005",
+  "qty": 350,
+  "need_by": "2026-10-27",
+  "approved_on": "2026-10-13",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0073",
+  "item_id": "I009",
+  "qty": 200,
+  "need_by": "2026-09-25",
+  "approved_on": "2026-09-11",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0074",
+  "item_id": "I003",
+  "qty": 400,
+  "need_by": "2026-10-14",
+  "approved_on": "2026-09-30",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0075",
+  "item_id": "I012",
+  "qty": 250,
+  "need_by": "2026-10-04",
+  "approved_on": "2026-09-20",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0076",
+  "item_id": "I002",
+  "qty": 400,
+  "need_by": "2026-11-07",
+  "approved_on": "2026-10-24",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0077",
+  "item_id": "I006",
+  "qty": 450,
+  "need_by": "2026-11-23",
+  "approved_on": "2026-11-09",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0078",
+  "item_id": "I007",
+  "qty": 250,
+  "need_by": "2026-09-22",
+  "approved_on": "2026-09-08",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0079",
+  "item_id": "I007",
+  "qty": 100,
+  "need_by": "2026-11-03",
+  "approved_on": "2026-10-20",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0080",
+  "item_id": "I010",
+  "qty": 450,
+  "need_by": "2026-11-02",
+  "approved_on": "2026-10-19",
+  "status": "ordered"
+ },
+ {
+  "reorder_id": "R0081",
+  "item_id": "I001",
+  "qty": 300,
+  "need_by": "2026-10-30",
+  "approved_on": "2026-10-16",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0082",
+  "item_id": "I007",
+  "qty": 500,
+  "need_by": "2026-11-07",
+  "approved_on": "2026-10-24",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0083",
+  "item_id": "I012",
+  "qty": 250,
+  "need_by": "2026-11-23",
+  "approved_on": "2026-11-09",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0084",
+  "item_id": "I008",
+  "qty": 300,
+  "need_by": "2026-10-13",
+  "approved_on": "2026-09-29",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0085",
+  "item_id": "I007",
+  "qty": 100,
+  "need_by": "2026-11-16",
+  "approved_on": "2026-11-02",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0086",
+  "item_id": "I007",
+  "qty": 400,
+  "need_by": "2026-10-28",
+  "approved_on": "2026-10-14",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0087",
+  "item_id": "I012",
+  "qty": 450,
+  "need_by": "2026-10-06",
+  "approved_on": "2026-09-22",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0088",
+  "item_id": "I003",
+  "qty": 500,
+  "need_by": "2026-12-03",
+  "approved_on": "2026-11-19",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0089",
+  "item_id": "I001",
+  "qty": 100,
+  "need_by": "2026-11-04",
+  "approved_on": "2026-10-21",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0090",
+  "item_id": "I002",
+  "qty": 400,
+  "need_by": "2026-12-06",
+  "approved_on": "2026-11-22",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0091",
+  "item_id": "I003",
+  "qty": 200,
+  "need_by": "2026-11-13",
+  "approved_on": "2026-10-30",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0092",
+  "item_id": "I001",
+  "qty": 400,
+  "need_by": "2026-10-18",
+  "approved_on": "2026-10-04",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0093",
+  "item_id": "I006",
+  "qty": 450,
+  "need_by": "2026-10-12",
+  "approved_on": "2026-09-28",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0094",
+  "item_id": "I006",
+  "qty": 400,
+  "need_by": "2026-10-28",
+  "approved_on": "2026-10-14",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0095",
+  "item_id": "I005",
+  "qty": 300,
+  "need_by": "2026-11-07",
+  "approved_on": "2026-10-24",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0096",
+  "item_id": "I002",
+  "qty": 100,
+  "need_by": "2026-11-14",
+  "approved_on": "2026-10-31",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0097",
+  "item_id": "I012",
+  "qty": 100,
+  "need_by": "2026-11-23",
+  "approved_on": "2026-11-09",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0098",
+  "item_id": "I006",
+  "qty": 150,
+  "need_by": "2026-10-13",
+  "approved_on": "2026-09-29",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0099",
+  "item_id": "I011",
+  "qty": 100,
+  "need_by": "2026-09-20",
+  "approved_on": "2026-09-06",
+  "status": "open"
+ },
+ {
+  "reorder_id": "R0100",
+  "item_id": "I004",
+  "qty": 100,
+  "need_by": "2026-10-10",
+  "approved_on": "2026-09-26",
+  "status": "open"
+ }
+]

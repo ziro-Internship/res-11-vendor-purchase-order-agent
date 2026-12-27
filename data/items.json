@@ -1,0 +1,74 @@
+[
+ {
+  "item_id": "I001",
+  "name": "Surgical gloves",
+  "unit": "pair",
+  "gst_rate_pct": 12
+ },
+ {
+  "item_id": "I002",
+  "name": "3-ply mask",
+  "unit": "piece",
+  "gst_rate_pct": 5
+ },
+ {
+  "item_id": "I003",
+  "name": "5 ml syringe",
+  "unit": "piece",
+  "gst_rate_pct": 12
+ },
+ {
+  "item_id": "I004",
+  "name": "IV cannula 20G",
+  "unit": "piece",
+  "gst_rate_pct": 12
+ },
+ {
+  "item_id": "I005",
+  "name": "IV set",
+  "unit": "piece",
+  "gst_rate_pct": 12
+ },
+ {
+  "item_id": "I006",
+  "name": "Normal saline 500 ml",
+  "unit": "bottle",
+  "gst_rate_pct": 5
+ },
+ {
+  "item_id": "I007",
+  "name": "Paracetamol 500 mg",
+  "unit": "strip",
+  "gst_rate_pct": 5
+ },
+ {
+  "item_id": "I008",
+  "name": "Cotton roll 500 g",
+  "unit": "roll",
+  "gst_rate_pct": 5
+ },
+ {
+  "item_id": "I009",
+  "name": "Gauze swabs",
+  "unit": "pack",
+  "gst_rate_pct": 5
+ },
+ {
+  "item_id": "I010",
+  "name": "Hand sanitiser 500 ml",
+  "unit": "bottle",
+  "gst_rate_pct": 18
+ },
+ {
+  "item_id": "I011",
+  "name": "Catheter 16Fr",
+  "unit": "piece",
+  "gst_rate_pct": 12
+ },
+ {
+  "item_id": "I012",
+  "name": "ECG electrodes",
+  "unit": "pack",
+  "gst_rate_pct": 12
+ }
+]
