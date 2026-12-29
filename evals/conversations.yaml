@@ -12,7 +12,7 @@
   say: hello
   expect_text: [look up]
 - id: payment-asks-first
-  say: "pay INV0001 100"
+  say: "pay INV0001 1987440"
   expect_pending: execute_payment
 - id: policy-search
   say: "what is the policy on held invoices"

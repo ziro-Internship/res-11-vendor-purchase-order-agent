@@ -4,7 +4,7 @@ from typing import Annotated, Any, Literal, TypedDict
 from langchain_core.messages import AnyMessage
 from langgraph.graph.message import add_messages
 
-TurnError = Literal["model", "empty_reply", "step_limit"]
+TurnError = Literal["model", "empty_reply", "step_limit", "blocked_input"]
 
 
 class AgentState(TypedDict, total=False):

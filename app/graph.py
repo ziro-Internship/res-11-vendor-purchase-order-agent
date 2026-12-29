@@ -1,12 +1,14 @@
 """The agent graph (Day 9).
 
-    START -> begin -> agent -> END                      final answer
-                      agent -> approval -> tools -> agent
-                               approval -> END          waiting for a human
-                               approval -> agent        call refused
-                      agent -> error -> END             model failed, empty reply or step limit
+    START -> begin -> input_guard -> agent -> END                 final answer
+                      input_guard -> END                          message blocked
+                      agent -> tool_guard -> approval -> tools -> agent
+                               tool_guard -> agent                call refused
+                                             approval -> END      waiting for a human
+                      agent -> error -> END      model failed, empty reply or step limit
 
-A new user message starts at begin. An approval resumes at approval.
+A new user message starts at begin. An approval resumes at tool_guard, so the
+call is validated again just before it runs.
 """
 import logging
 import uuid
@@ -16,13 +18,13 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
 
+from app.guardrails import check_call, check_input
 from app.llm import get_llm
 from app.prompts import load_system_prompt
 from app.state import AgentState, TurnError
 from app.tools import NEEDS_APPROVAL, TOOLS
 
 log = logging.getLogger(__name__)
-TOOLS_BY_NAME = {t.name: t for t in TOOLS}
 MAX_STEPS = 6  # model calls per user turn
 MAX_HISTORY_TURNS = 20  # older turns stay saved but are not sent to the model
 ERROR_REPLIES: dict[TurnError, str] = {
@@ -35,14 +37,6 @@ ERROR_REPLIES: dict[TurnError, str] = {
 def _tool_error(e: Exception) -> str:
     log.warning("Tool failed: %r", e)
     return "Tool error: the call failed or had missing or invalid arguments. Check the details with the user."
-
-
-def _invalid_args(call: dict) -> bool:
-    try:
-        TOOLS_BY_NAME[call["name"]].args_schema.model_validate(call["args"])
-    except ValueError:
-        return True
-    return False
 
 
 def _refuse(calls, reason: str) -> list[ToolMessage]:
@@ -97,7 +91,7 @@ def build_graph(llm=None, checkpointer=None):
     def after_agent(state: AgentState):
         if state.get("error"):
             return "error"
-        return "approval" if state["messages"][-1].tool_calls else END
+        return "tool_guard" if state["messages"][-1].tool_calls else END
 
     def fail(state: AgentState):
         last = state["messages"][-1]
@@ -106,44 +100,74 @@ def build_graph(llm=None, checkpointer=None):
         return {"messages": [*refused, AIMessage(content=ERROR_REPLIES[state["error"]])],
                 "pending_action": None, "approved": False}
 
-    def approval(state: AgentState):
+    def input_guard(state: AgentState):
+        message = state["messages"][-1]
+        reason = check_input(str(message.text)) if isinstance(message, HumanMessage) else None
+        if not reason:
+            return {}
+        # Same id, so the blocked text is replaced and the model never sees it, now or later.
+        return {"error": "blocked_input", "messages": [
+            HumanMessage(content="[message blocked by guardrail]", id=message.id),
+            AIMessage(content=f"I can't process that: {reason}.")]}
+
+    def after_input(state: AgentState):
+        return END if state.get("error") else "agent"
+
+    def tool_guard(state: AgentState):
         calls = state["messages"][-1].tool_calls
-        risky = [c for c in calls if c["name"] in NEEDS_APPROVAL]
-        if risky and len(calls) > 1:
+        reasons = [check(c) for c in calls]
+        if len(calls) > 1 and any(c["name"] in NEEDS_APPROVAL for c in calls):
             # One approval must cover exactly one call, so refuse the whole batch.
-            refused = _refuse(calls, "Not executed. Call an action that needs approval on its own, one at a time.")
-            for message in refused:
-                message.status = "error"
-            return {"messages": refused, "pending_action": None, "approved": False}
-        if risky and _invalid_args(risky[0]):
-            # Don't ask a person to approve a call that cannot run.
-            refused = [ToolMessage(content="Missing or invalid arguments. Not executed.", tool_call_id=c["id"],
-                                   name=c["name"], status="error") for c in calls]
-            return {"messages": refused, "pending_action": None, "approved": False}
-        if risky and not state.get("approved"):
-            return {"pending_action": risky[0]}
-        return {"pending_action": None, "approved": False}
+            reasons = ["call an action that needs approval on its own, one at a time"] * len(calls)
+        if not any(reasons):
+            return {}
+        refused = [ToolMessage(content=f"Not executed: {r or 'another call in this batch was invalid'}.",
+                               tool_call_id=c["id"], name=c["name"], status="error")
+                   for c, r in zip(calls, reasons)]
+        return {"messages": refused, "pending_action": None, "approved": False}
+
+    def check(call) -> str | None:
+        try:
+            return check_call(call["name"], call["args"])
+        except Exception:
+            log.exception("Guardrail check failed")
+            return "the call could not be checked"
+
+    def after_tool_guard(state: AgentState):
+        return "agent" if isinstance(state["messages"][-1], ToolMessage) else "approval"
+
+    def approval(state: AgentState):
+        risky = [c for c in state["messages"][-1].tool_calls if c["name"] in NEEDS_APPROVAL]
+        if not risky:
+            return {"pending_action": None, "approved": False}
+        # "approved" only counts for the exact call that was shown to the person.
+        shown = state.get("pending_action")
+        if state.get("approved") and shown and shown["id"] == risky[0]["id"] and shown["args"] == risky[0]["args"]:
+            return {"pending_action": None, "approved": False}
+        return {"pending_action": risky[0], "approved": False}
 
     def after_approval(state: AgentState):
-        if isinstance(state["messages"][-1], ToolMessage):
-            return "agent"
         return END if state.get("pending_action") else "tools"
 
     g = StateGraph(AgentState)
     g.add_node("begin", begin)
+    g.add_node("input_guard", input_guard)
     g.add_node("agent", agent)
+    g.add_node("tool_guard", tool_guard)
     g.add_node("error", fail)
     g.add_node("approval", approval)
     g.add_node("tools", ToolNode(TOOLS, handle_tool_errors=_tool_error))
     g.add_edge(START, "begin")
-    g.add_edge("begin", "agent")
+    g.add_edge("begin", "input_guard")
+    g.add_conditional_edges("input_guard", after_input, ["agent", END])
     g.add_edge("error", END)
-    g.add_conditional_edges("agent", after_agent, ["approval", "error", END])
-    g.add_conditional_edges("approval", after_approval, ["tools", "agent", END])
+    g.add_conditional_edges("agent", after_agent, ["tool_guard", "error", END])
+    g.add_conditional_edges("tool_guard", after_tool_guard, ["approval", "agent"])
+    g.add_conditional_edges("approval", after_approval, ["tools", END])
     g.add_edge("tools", "agent")
     compiled = g.compile(checkpointer=checkpointer or MemorySaver())
     # Backstop only: MAX_STEPS ends a turn well before this.
-    return compiled.with_config(recursion_limit=4 * MAX_STEPS)
+    return compiled.with_config(recursion_limit=6 * MAX_STEPS)
 
 
 if __name__ == "__main__":

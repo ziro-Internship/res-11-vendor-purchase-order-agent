@@ -1,7 +1,7 @@
 """HTTP API for your agent (Day 12). Run: uvicorn app.api:app --reload"""
 from dotenv import load_dotenv
 from fastapi import FastAPI
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictBool
 
 from app.graph import build_graph
 from app.memory import sqlite_memory
@@ -20,7 +20,8 @@ class ChatIn(BaseModel):
 
 class ApproveIn(BaseModel):
     thread_id: str = Field(min_length=1, max_length=100)
-    approve: bool
+    approve: StrictBool
+    action_id: str | None = Field(default=None, max_length=200)  # pending_action.id
 
 
 @app.get("/health")
@@ -35,4 +36,4 @@ def chat(body: ChatIn):
 
 @app.post("/approve", response_model=AgentReply)
 def approve(body: ApproveIn):
-    return decide(graph, body.thread_id, body.approve)
+    return decide(graph, body.thread_id, body.approve, body.action_id)
