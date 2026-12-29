@@ -20,7 +20,7 @@ ARGS = {
     "delivery_report": {"po_id": "PO0001"}, "search_delivery_events": {"query": "PO0001"},
     "create_delivery_event": {"po_id": "PO0001", "delivery_date": "2027-01-15"},
     "send_message": {"vendor_id": "V001", "text": "Hi"},
-    "execute_payment": {"invoice_id": "INV0001", "amount_paise": 100},
+    "execute_payment": {"invoice_id": "INV0001", "amount_paise": 1987440},
     "search_documents": {"query": "held invoices"},
 }
 
@@ -112,9 +112,9 @@ def test_reject_then_chat_continues(runtime_dir):
     assert not runtime_dir.exists()
 
 
-def test_approved_payment_that_fails_checks_reports_error():
-    graph, _ = turn(("execute_payment", ARGS["execute_payment"]))
-    assert decide(graph, "t", True).status == "error"
+def test_payment_that_fails_checks_is_refused_before_approval():
+    _, out = turn(("execute_payment", {"invoice_id": "INV0001", "amount_paise": 100}))
+    assert out.status == "error" and out.pending_action is None
 
 
 @pytest.mark.parametrize("name,args", [

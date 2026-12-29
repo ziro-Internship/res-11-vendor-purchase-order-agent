@@ -1,0 +1,26 @@
+:root { color-scheme: light dark; --bg: #eef2f1; --paper: #fff; --ink: #14283c; --muted: #55697a; --line: #b9c7c8; --blue: #1f4e8c; --stamp: #a3352c; }
+@media (prefers-color-scheme: dark) { :root { --bg: #101a22; --paper: #192833; --ink: #e6eef2; --muted: #9db0bc; --line: #38505f; --blue: #7fb0ea; --stamp: #f08a80; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0 auto; max-width: 46rem; height: 100dvh; display: flex; flex-direction: column; padding: 0 1rem; background: var(--bg); color: var(--ink); font: 1rem/1.5 "Segoe UI", system-ui, sans-serif; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 3px double var(--line); }
+h1 { margin: .75rem 0 0; font: 600 1.5rem Georgia, serif; }
+header p { margin: 0 0 .75rem; color: var(--muted); font-size: .875rem; }
+main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: .75rem; padding: 1rem 0; }
+main > * { flex-shrink: 0; margin: 0; max-width: 90%; padding: .6rem .9rem; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bot { background: var(--paper); border: 1px solid var(--line); align-self: flex-start; }
+.user { background: var(--blue); color: var(--bg); align-self: flex-end; }
+.error { border: 1px solid var(--stamp); color: var(--stamp); align-self: flex-start; }
+.approval { align-self: stretch; max-width: 100%; background: var(--paper); border: 2px dashed var(--stamp); }
+.approval strong { color: var(--stamp); font-family: Georgia, serif; }
+.approval div { display: flex; gap: .5rem; margin-top: .5rem; }
+details { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
+#status { margin: 0 0 .5rem; color: var(--muted); }
+form { display: flex; gap: .5rem; padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+input { flex: 1; min-width: 0; }
+input, button { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: .6rem .9rem; }
+button { cursor: pointer; white-space: nowrap; }
+button:disabled { opacity: .5; cursor: default; }
+.yes, #send { border-color: var(--blue); color: var(--blue); font-weight: 600; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

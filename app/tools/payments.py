@@ -36,15 +36,23 @@ def _problem(inv: dict, amount_paise: int) -> str | None:
     return None
 
 
+def check_payment(invoice_id: str, amount_paise: int) -> str | None:
+    """Why this payment cannot be made right now, or None. All sums are done here in Python."""
+    inv = store.find("invoices", "invoice_id", invoice_id)
+    if not inv:
+        return "Unknown invoice ID"
+    if (store.RUNTIME_DIR / "payments" / f"{inv['po_id']}.json").exists():
+        return f"Duplicate blocked: {inv['po_id']} is already paid"
+    return _problem(inv, amount_paise)
+
+
 @tool
 def execute_payment(invoice_id: str, amount_paise: int) -> str:
     """Pay an invoice (mock). amount_paise must equal the invoice total. Needs human approval."""
-    inv = store.find("invoices", "invoice_id", invoice_id)
-    if not inv:
-        return store.fail("Unknown invoice ID")
-    problem = _problem(inv, amount_paise)
+    problem = check_payment(invoice_id, amount_paise)  # checked again at execution time
     if problem:
         return store.fail(problem)
+    inv = store.find("invoices", "invoice_id", invoice_id)
     folder = store.RUNTIME_DIR / "payments"
     folder.mkdir(parents=True, exist_ok=True)
     record = {"invoice_id": inv["invoice_id"], "po_id": inv["po_id"], "amount_paise": amount_paise}

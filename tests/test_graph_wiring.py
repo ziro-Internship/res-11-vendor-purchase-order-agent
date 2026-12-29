@@ -51,24 +51,25 @@ def assert_calls_answered(messages):
 
 
 def test_final_answer_route():
-    assert path(build_graph(Model("Hello")), say(), "a") == ["begin", "agent"]
+    assert path(build_graph(Model("Hello")), say(), "a") == ["begin", "input_guard", "agent"]
 
 
 def test_tool_result_returns_to_model():
     model = Model(FIND, ("lookup_vendor", {"id_or_name": "V001"}), "Done")
     graph = build_graph(model)
-    assert path(graph, say(), "b") == ["begin", "agent", "approval", "tools", "agent", "approval", "tools", "agent"]
+    assert path(graph, say(), "b") == ["begin", "input_guard", "agent", "tool_guard", "approval", "tools", "agent",
+                                      "tool_guard", "approval", "tools", "agent"]
     assert model.inputs[1][-1].type == "tool" and "Surgical gloves" in model.inputs[1][-1].content
     assert graph.get_state(cfg("b")).values["steps"] == 3
 
 
 def test_approval_pauses_then_resumes(runtime_dir):
     graph = build_graph(Model(SEND, "Recorded"))
-    assert path(graph, say(), "c") == ["begin", "agent", "approval"]
+    assert path(graph, say(), "c") == ["begin", "input_guard", "agent", "tool_guard", "approval"]
     assert graph.get_state(cfg("c")).values["pending_action"]["name"] == "send_message"
     assert not runtime_dir.exists()
     graph.update_state(cfg("c"), {"approved": True}, as_node="agent")
-    assert path(graph, None, "c") == ["approval", "tools", "agent"]
+    assert path(graph, None, "c") == ["tool_guard", "approval", "tools", "agent"]
     state = graph.get_state(cfg("c")).values
     assert state["approved"] is False and state["pending_action"] is None
     assert len(store.read("outbox")) == 1
@@ -97,7 +98,7 @@ def test_step_limit_ends_looping_turn():
 
 def test_model_error_route_and_recovery():
     graph = build_graph(Model(RuntimeError("secret"), "Back"))
-    assert path(graph, say(), "f") == ["begin", "agent", "error"]
+    assert path(graph, say(), "f") == ["begin", "input_guard", "agent", "error"]
     out = ask(graph, "f", "retry")
     assert out.reply == "Back" and graph.get_state(cfg("f")).values["error"] is None
 

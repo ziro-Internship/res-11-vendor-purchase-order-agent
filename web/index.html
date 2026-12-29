@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Purchase desk</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Purchase desk</h1>
+      <p>Demo with synthetic data. No real messages or payments.</p>
+    </div>
+    <button id="new" type="button">New chat</button>
+  </header>
+  <main id="log" role="log" aria-live="polite">
+    <p class="bot">Ask about vendors, orders, invoices or purchase policy. For example: find gloves</p>
+  </main>
+  <p id="status" role="status" hidden>Working…</p>
+  <form id="form">
+    <label for="input" class="sr">Your message</label>
+    <input id="input" maxlength="4000" autocomplete="off" placeholder="Type a message" required>
+    <button id="send">Send</button>
+  </form>
+  <script src="/static/app.js"></script>
+</body>
+</html>

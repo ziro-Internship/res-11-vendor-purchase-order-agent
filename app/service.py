@@ -8,6 +8,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from app.graph import reject
 from app.schemas import INTENTS, AgentReply
+from app.tools import store
 from app.tools.store import rupees
 
 log = logging.getLogger(__name__)
@@ -46,7 +47,10 @@ def _sources(results: list[ToolMessage]) -> list[dict]:
 def _approval_text(call: dict) -> str:
     args = call["args"]
     if call["name"] == "execute_payment":
-        detail = f"pay invoice {args['invoice_id']}, {rupees(int(args['amount_paise']))} (mock)"
+        inv = store.find("invoices", "invoice_id", args["invoice_id"])
+        vendor = store.find("vendors", "vendor_id", inv["vendor_id"])
+        detail = (f"pay invoice {inv['invoice_id']} for {inv['po_id']} to {vendor['name']} ({vendor['vendor_id']}), "
+                  f"{rupees(args['amount_paise'])} (mock)")
     else:
         detail = f"send to vendor {args['vendor_id']} (mock): {args['text']}"
     return f"Approval needed: {detail}. Nothing has been executed."
@@ -66,7 +70,7 @@ def _reply(state: dict) -> AgentReply:
         text = str(last.text) if isinstance(last, AIMessage) else ""
         error = state.get("error")
         # If a tool already ran and only the model's follow-up failed, keep the tool's status.
-        if error == "step_limit" or (error and not results):
+        if error in ("step_limit", "blocked_input") or (error and not results):
             status = "error"
     text = text or "I have no answer. Please rephrase."
     sources = _sources(results)
@@ -95,9 +99,9 @@ def ask(graph, thread_id: str, text: str) -> AgentReply:
         return _ask(graph, thread_id, text)
 
 
-def decide(graph, thread_id: str, approve: bool) -> AgentReply:
+def decide(graph, thread_id: str, approve: bool, action_id: str | None = None) -> AgentReply:
     with _LOCKS[thread_id]:
-        return _decide(graph, thread_id, approve)
+        return _decide(graph, thread_id, approve, action_id)
 
 
 def _ask(graph, thread_id: str, text: str) -> AgentReply:
@@ -111,11 +115,15 @@ def _ask(graph, thread_id: str, text: str) -> AgentReply:
     return _run(graph, {"messages": [HumanMessage(content=text)]}, config)
 
 
-def _decide(graph, thread_id: str, approve: bool) -> AgentReply:
+def _decide(graph, thread_id: str, approve: bool, action_id: str | None) -> AgentReply:
     config = _config(thread_id)
     pending = graph.get_state(config).values.get("pending_action")
     if not pending:
         return AgentReply(intent="none", status="no_action", reply="There is nothing waiting for approval.")
+    if action_id is not None and action_id != pending["id"]:
+        return AgentReply(intent=INTENTS[pending["name"]], selected_tool=pending["name"], status="needs_approval",
+                          pending_action=pending,
+                          reply=f"That approval was for a different action. {_approval_text(pending)}")
     if not approve:
         reject(graph, config)
         return AgentReply(intent=INTENTS[pending["name"]], selected_tool=pending["name"], status="rejected",
