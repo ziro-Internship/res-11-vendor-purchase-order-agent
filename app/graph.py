@@ -1,25 +1,34 @@
-"""The agent graph (Days 5, 9-11).
+"""The agent graph (Day 9).
 
-    START -> agent -> (tool call?) -> approval -> tools -> agent -> ... -> END
+    START -> begin -> agent -> END                      final answer
+                      agent -> approval -> tools -> agent
+                               approval -> END          waiting for a human
+                               approval -> agent        call refused
+                      agent -> error -> END             model failed, empty reply or step limit
 
-- agent:    the LLM reads the chat and either answers or asks for a tool.
-- approval: risky tools (NEEDS_APPROVAL) stop here until state["approved"] is True.
-- tools:    runs the tool and gives the result back to the agent.
+A new user message starts at begin. An approval resumes at approval.
 """
 import logging
+import uuid
 
-from langchain_core.messages import AIMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, RemoveMessage, SystemMessage, ToolMessage
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
 
 from app.llm import get_llm
 from app.prompts import load_system_prompt
-from app.state import AgentState
+from app.state import AgentState, TurnError
 from app.tools import NEEDS_APPROVAL, TOOLS
 
 log = logging.getLogger(__name__)
 TOOLS_BY_NAME = {t.name: t for t in TOOLS}
+MAX_STEPS = 6  # model calls per user turn
+ERROR_REPLIES: dict[TurnError, str] = {
+    "model": "I couldn't reach the language model. Check any action's result before retrying.",
+    "empty_reply": "The model gave no answer. Please rephrase.",
+    "step_limit": "I stopped after too many steps. Check any action's result, then ask something more specific.",
+}
 
 
 def _tool_error(e: Exception) -> str:
@@ -52,18 +61,43 @@ def reject(graph, config) -> bool:
 def build_graph(llm=None, checkpointer=None):
     model = (llm or get_llm()).bind_tools(TOOLS)
 
+    def begin(state: AgentState):
+        """Reset per-turn state and close any tool call left unanswered."""
+        update = {"steps": 0, "error": None, "approved": False, "pending_action": None}
+        messages = state["messages"]
+        new = messages[-1]
+        previous = messages[-2] if len(messages) > 1 else None
+        if isinstance(new, HumanMessage) and isinstance(previous, AIMessage) and previous.tool_calls:
+            # The answer to a call must come straight after it, so move the new message behind it.
+            cancelled = _refuse(previous.tool_calls, "Cancelled: a new message arrived. Not executed.")
+            update["messages"] = [RemoveMessage(id=new.id), *cancelled,
+                                  new.model_copy(update={"id": str(uuid.uuid4())})]
+        return update
+
     def agent(state: AgentState):
+        steps = state.get("steps", 0) + 1
         try:
             reply = model.invoke([SystemMessage(content=load_system_prompt()), *state["messages"]])
         except Exception:
             log.exception("LLM call failed")
-            reply = AIMessage(content="I couldn't reach the language model. Check any action's result before retrying.",
-                              additional_kwargs={"llm_error": True})
-        return {"messages": [reply]}
+            return {"steps": steps, "error": "model"}
+        if not reply.tool_calls and not str(reply.text).strip():
+            return {"steps": steps, "error": "empty_reply"}
+        if reply.tool_calls and steps >= MAX_STEPS:
+            return {"steps": steps, "error": "step_limit", "messages": [reply]}
+        return {"steps": steps, "messages": [reply]}
 
     def after_agent(state: AgentState):
+        if state.get("error"):
+            return "error"
+        return "approval" if state["messages"][-1].tool_calls else END
+
+    def fail(state: AgentState):
         last = state["messages"][-1]
-        return "approval" if isinstance(last, AIMessage) and last.tool_calls else END
+        refused = _refuse(last.tool_calls, "Step limit reached. Not executed.") \
+            if isinstance(last, AIMessage) and last.tool_calls else []
+        return {"messages": [*refused, AIMessage(content=ERROR_REPLIES[state["error"]])],
+                "pending_action": None, "approved": False}
 
     def approval(state: AgentState):
         calls = state["messages"][-1].tool_calls
@@ -89,33 +123,33 @@ def build_graph(llm=None, checkpointer=None):
         return END if state.get("pending_action") else "tools"
 
     g = StateGraph(AgentState)
+    g.add_node("begin", begin)
     g.add_node("agent", agent)
+    g.add_node("error", fail)
     g.add_node("approval", approval)
     g.add_node("tools", ToolNode(TOOLS, handle_tool_errors=_tool_error))
-    g.add_edge(START, "agent")
-    g.add_conditional_edges("agent", after_agent, ["approval", END])
+    g.add_edge(START, "begin")
+    g.add_edge("begin", "agent")
+    g.add_edge("error", END)
+    g.add_conditional_edges("agent", after_agent, ["approval", "error", END])
     g.add_conditional_edges("approval", after_approval, ["tools", "agent", END])
     g.add_edge("tools", "agent")
-    return g.compile(checkpointer=checkpointer or MemorySaver())
+    compiled = g.compile(checkpointer=checkpointer or MemorySaver())
+    # Backstop only: MAX_STEPS ends a turn well before this.
+    return compiled.with_config(recursion_limit=4 * MAX_STEPS)
 
 
 if __name__ == "__main__":
     from dotenv import load_dotenv
-    from langchain_core.messages import HumanMessage
+
+    from app.service import ask, decide
 
     load_dotenv()
     graph = build_graph()
-    config = {"configurable": {"thread_id": "cli"}}
     print("Type a message (Ctrl+C to stop).")
     while True:
-        out = graph.invoke({"messages": [HumanMessage(content=input("> "))]}, config)
-        if out.get("pending_action"):
-            print(f"Needs your approval: {out['pending_action']}")
-            if input("Approve? (y/n) ").strip().lower() == "y":
-                graph.update_state(config, {"approved": True}, as_node="agent")
-                out = graph.invoke(None, config)
-            else:
-                reject(graph, config)
-                print("Okay, cancelled.")
-                continue
-        print(out["messages"][-1].content)
+        out = ask(graph, "cli", input("> "))
+        while out.pending_action:
+            print(out.reply)
+            out = decide(graph, "cli", input("Approve? (y/n) ").strip().lower() == "y")
+        print(out.reply)

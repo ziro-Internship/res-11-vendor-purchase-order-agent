@@ -1,6 +1,8 @@
 """One entry point for a chat turn and for an approval, returning AgentReply."""
 import json
 import logging
+import threading
+from collections import defaultdict
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
@@ -10,10 +12,12 @@ from app.tools.store import rupees
 
 log = logging.getLogger(__name__)
 REJECTED = "Rejected by a human. Not executed."
+# One turn at a time per chat, so two approvals cannot run the same action twice.
+_LOCKS: defaultdict[str, threading.Lock] = defaultdict(threading.Lock)
 
 
 def _config(thread_id: str) -> dict:
-    return {"configurable": {"thread_id": thread_id}, "recursion_limit": 15}
+    return {"configurable": {"thread_id": thread_id}}
 
 
 def _status(message: ToolMessage) -> str:
@@ -51,7 +55,9 @@ def _reply(state: dict) -> AgentReply:
         text = _approval_text(pending)
     else:
         text = str(last.text) if isinstance(last, AIMessage) else ""
-        if isinstance(last, AIMessage) and last.additional_kwargs.get("llm_error") and not results:
+        error = state.get("error")
+        # If a tool already ran and only the model's follow-up failed, keep the tool's status.
+        if error == "step_limit" or (error and not results):
             status = "error"
     return AgentReply(intent=INTENTS.get(tool, "none"), reply=text or "I have no answer. Please rephrase.",
                       selected_tool=tool, status=status, pending_action=pending)
@@ -72,6 +78,16 @@ def _run(graph, payload, config) -> AgentReply:
 
 
 def ask(graph, thread_id: str, text: str) -> AgentReply:
+    with _LOCKS[thread_id]:
+        return _ask(graph, thread_id, text)
+
+
+def decide(graph, thread_id: str, approve: bool) -> AgentReply:
+    with _LOCKS[thread_id]:
+        return _decide(graph, thread_id, approve)
+
+
+def _ask(graph, thread_id: str, text: str) -> AgentReply:
     config = _config(thread_id)
     state = graph.get_state(config).values
     if state.get("pending_action"):  # hold the chat until a person decides
@@ -82,7 +98,7 @@ def ask(graph, thread_id: str, text: str) -> AgentReply:
     return _run(graph, {"messages": [HumanMessage(content=text)]}, config)
 
 
-def decide(graph, thread_id: str, approve: bool) -> AgentReply:
+def _decide(graph, thread_id: str, approve: bool) -> AgentReply:
     config = _config(thread_id)
     pending = graph.get_state(config).values.get("pending_action")
     if not pending:
