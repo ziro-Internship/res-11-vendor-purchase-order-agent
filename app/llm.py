@@ -28,6 +28,8 @@ class OfflineLLM:
         sent = re.search(r"(?:send|message)\s+(V\d+)\s*[:,-]\s*(.+)", text, re.I)
         if sent:
             return _call("send_message", {"vendor_id": sent.group(1), "text": sent.group(2).strip()})
+        if re.search(r"\b(policy|policies|terms|documentation)\b", text, re.I):
+            return _call("search_documents", {"query": text})
         found = re.search(r"(?:find|look ?up|search)\s+(vendor\s+)?(.+)", text, re.I)
         if found:
             tool = "search_vendors" if found.group(1) else "search_items"

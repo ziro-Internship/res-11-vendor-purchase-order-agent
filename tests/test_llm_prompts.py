@@ -21,6 +21,7 @@ ARGS = {
     "create_delivery_event": {"po_id": "PO0001", "delivery_date": "2027-01-15"},
     "send_message": {"vendor_id": "V001", "text": "Hi"},
     "execute_payment": {"invoice_id": "INV0001", "amount_paise": 100},
+    "search_documents": {"query": "held invoices"},
 }
 
 
