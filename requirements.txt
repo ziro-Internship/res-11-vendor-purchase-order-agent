@@ -1,5 +1,6 @@
 # Core agent
 langgraph>=1.0,<2
+langgraph-checkpoint-sqlite>=3.0,<4
 langchain>=1.0,<2
 langchain-core>=1.0,<2
 # Pick ONE model provider and uncomment it (see .env.example):

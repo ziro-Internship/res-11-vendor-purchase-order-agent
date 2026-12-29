@@ -4,12 +4,13 @@ from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
 from app.graph import build_graph
+from app.memory import sqlite_memory
 from app.schemas import AgentReply
 from app.service import ask, decide
 
 load_dotenv()
 app = FastAPI(title="Agent API")
-graph = build_graph()
+graph = build_graph(checkpointer=sqlite_memory())
 
 
 class ChatIn(BaseModel):

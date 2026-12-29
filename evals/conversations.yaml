@@ -14,3 +14,6 @@
 - id: payment-asks-first
   say: "pay INV0001 100"
   expect_pending: execute_payment
+- id: policy-search
+  say: "what is the policy on held invoices"
+  expect_tool: search_documents

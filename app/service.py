@@ -34,6 +34,15 @@ def _status(message: ToolMessage) -> str:
     return "not_found" if data.get("found") is False else "success"
 
 
+def _sources(results: list[ToolMessage]) -> list[dict]:
+    """Passages retrieved this turn, taken from tool results so citations cannot be invented."""
+    found = {}
+    for m in results:
+        if m.name == "search_documents" and _status(m) == "success":
+            found.update({hit["source"]: hit for hit in json.loads(m.content)["results"]})
+    return list(found.values())
+
+
 def _approval_text(call: dict) -> str:
     args = call["args"]
     if call["name"] == "execute_payment":
@@ -59,8 +68,12 @@ def _reply(state: dict) -> AgentReply:
         # If a tool already ran and only the model's follow-up failed, keep the tool's status.
         if error == "step_limit" or (error and not results):
             status = "error"
-    return AgentReply(intent=INTENTS.get(tool, "none"), reply=text or "I have no answer. Please rephrase.",
-                      selected_tool=tool, status=status, pending_action=pending)
+    text = text or "I have no answer. Please rephrase."
+    sources = _sources(results)
+    if sources and not pending:
+        text += "\n\nSources: " + "; ".join(s["source"] for s in sources)
+    return AgentReply(intent=INTENTS.get(tool, "none"), reply=text, selected_tool=tool, status=status,
+                      pending_action=pending, sources=sources)
 
 
 def _run(graph, payload, config) -> AgentReply:

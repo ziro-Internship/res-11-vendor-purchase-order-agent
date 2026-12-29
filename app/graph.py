@@ -24,6 +24,7 @@ from app.tools import NEEDS_APPROVAL, TOOLS
 log = logging.getLogger(__name__)
 TOOLS_BY_NAME = {t.name: t for t in TOOLS}
 MAX_STEPS = 6  # model calls per user turn
+MAX_HISTORY_TURNS = 20  # older turns stay saved but are not sent to the model
 ERROR_REPLIES: dict[TurnError, str] = {
     "model": "I couldn't reach the language model. Check any action's result before retrying.",
     "empty_reply": "The model gave no answer. Please rephrase.",
@@ -58,6 +59,12 @@ def reject(graph, config) -> bool:
     return True
 
 
+def _recent(messages):
+    """The last few turns, always starting at a user message so tool calls stay paired."""
+    starts = [i for i, m in enumerate(messages) if isinstance(m, HumanMessage)]
+    return messages[starts[-MAX_HISTORY_TURNS]:] if len(starts) > MAX_HISTORY_TURNS else messages
+
+
 def build_graph(llm=None, checkpointer=None):
     model = (llm or get_llm()).bind_tools(TOOLS)
 
@@ -77,7 +84,7 @@ def build_graph(llm=None, checkpointer=None):
     def agent(state: AgentState):
         steps = state.get("steps", 0) + 1
         try:
-            reply = model.invoke([SystemMessage(content=load_system_prompt()), *state["messages"]])
+            reply = model.invoke([SystemMessage(content=load_system_prompt()), *_recent(state["messages"])])
         except Exception:
             log.exception("LLM call failed")
             return {"steps": steps, "error": "model"}
@@ -142,10 +149,11 @@ def build_graph(llm=None, checkpointer=None):
 if __name__ == "__main__":
     from dotenv import load_dotenv
 
+    from app.memory import sqlite_memory
     from app.service import ask, decide
 
     load_dotenv()
-    graph = build_graph()
+    graph = build_graph(checkpointer=sqlite_memory())
     print("Type a message (Ctrl+C to stop).")
     while True:
         out = ask(graph, "cli", input("> "))
