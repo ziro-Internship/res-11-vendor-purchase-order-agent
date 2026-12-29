@@ -1,5 +1,6 @@
 """Day 10: keyword (BM25) search over data/knowledge/*.md. No model or network needed."""
 import json
+import logging
 import math
 import re
 from collections import Counter
@@ -7,6 +8,7 @@ from pathlib import Path
 
 from langchain_core.tools import tool
 
+log = logging.getLogger(__name__)
 KNOWLEDGE_DIR = Path(__file__).resolve().parents[2] / "data" / "knowledge"
 TOP_K = 3
 STOPWORDS = set("a about all an and any are as at be been by can do does for from how i if in is it its may me must "
@@ -24,7 +26,12 @@ def _chunks() -> list[dict]:
     """One chunk per '##' section, cited as file.md#Heading."""
     chunks = []
     for path in sorted(KNOWLEDGE_DIR.glob("*.md")):
-        for section in path.read_text(encoding="utf-8").split("\n## ")[1:]:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as error:
+            log.warning("Skipped unreadable document %s: %s", path.name, type(error).__name__)
+            continue
+        for section in text.split("\n## ")[1:]:
             heading, _, body = section.partition("\n")
             chunks.append({"source": f"{path.name}#{heading.strip()}", "text": body.strip(),
                            "terms": Counter(_terms(f"{path.stem} {heading} {body}"))})

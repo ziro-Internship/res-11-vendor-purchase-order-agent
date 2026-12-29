@@ -13,7 +13,13 @@ call is validated again just before it runs.
 import logging
 import uuid
 
-from langchain_core.messages import AIMessage, HumanMessage, RemoveMessage, SystemMessage, ToolMessage
+from langchain_core.messages import (
+    AIMessage,
+    HumanMessage,
+    RemoveMessage,
+    SystemMessage,
+    ToolMessage,
+)
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
@@ -21,6 +27,7 @@ from langgraph.prebuilt import ToolNode
 from app.guardrails import check_call, check_input
 from app.llm import get_llm
 from app.prompts import load_system_prompt
+from app.retry import call_with_retry
 from app.state import AgentState, TurnError
 from app.tools import NEEDS_APPROVAL, TOOLS
 
@@ -35,8 +42,9 @@ ERROR_REPLIES: dict[TurnError, str] = {
 
 
 def _tool_error(e: Exception) -> str:
-    log.warning("Tool failed: %r", e)
-    return "Tool error: the call failed or had missing or invalid arguments. Check the details with the user."
+    # Type only: exception text can contain paths or record data.
+    log.warning("Tool failed: %s", type(e).__name__)
+    return "Tool error: the call did not complete and its outcome is unknown. Check the records before trying again."
 
 
 def _refuse(calls, reason: str) -> list[ToolMessage]:
@@ -70,7 +78,8 @@ def build_graph(llm=None, checkpointer=None):
         previous = messages[-2] if len(messages) > 1 else None
         if isinstance(new, HumanMessage) and isinstance(previous, AIMessage) and previous.tool_calls:
             # The answer to a call must come straight after it, so move the new message behind it.
-            cancelled = _refuse(previous.tool_calls, "Cancelled: a new message arrived. Not executed.")
+            # After a crash the tool may already have run, so don't claim it did not.
+            cancelled = _refuse(previous.tool_calls, "Cancelled: no result was recorded. Check the records.")
             update["messages"] = [RemoveMessage(id=new.id), *cancelled,
                                   new.model_copy(update={"id": str(uuid.uuid4())})]
         return update
@@ -78,9 +87,10 @@ def build_graph(llm=None, checkpointer=None):
     def agent(state: AgentState):
         steps = state.get("steps", 0) + 1
         try:
-            reply = model.invoke([SystemMessage(content=load_system_prompt()), *_recent(state["messages"])])
-        except Exception:
-            log.exception("LLM call failed")
+            prompt = [SystemMessage(content=load_system_prompt()), *_recent(state["messages"])]
+            reply = call_with_retry(lambda: model.invoke(prompt))
+        except Exception as error:
+            log.error("LLM call failed: %s", type(error).__name__)
             return {"steps": steps, "error": "model"}
         if not reply.tool_calls and not str(reply.text).strip():
             return {"steps": steps, "error": "empty_reply"}
@@ -123,14 +133,14 @@ def build_graph(llm=None, checkpointer=None):
             return {}
         refused = [ToolMessage(content=f"Not executed: {r or 'another call in this batch was invalid'}.",
                                tool_call_id=c["id"], name=c["name"], status="error")
-                   for c, r in zip(calls, reasons)]
+                   for c, r in zip(calls, reasons, strict=True)]
         return {"messages": refused, "pending_action": None, "approved": False}
 
     def check(call) -> str | None:
         try:
             return check_call(call["name"], call["args"])
         except Exception:
-            log.exception("Guardrail check failed")
+            log.error("Guardrail check failed for %s", call["name"], exc_info=True)
             return "the call could not be checked"
 
     def after_tool_guard(state: AgentState):

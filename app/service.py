@@ -30,7 +30,7 @@ def _status(message: ToolMessage) -> str:
         data = json.loads(message.content)
     except (TypeError, ValueError):
         return "error"
-    if data.get("ok") is False:
+    if not isinstance(data, dict) or not ("ok" in data or "found" in data) or data.get("ok") is False:
         return "error"
     return "not_found" if data.get("found") is False else "success"
 
@@ -40,20 +40,34 @@ def _sources(results: list[ToolMessage]) -> list[dict]:
     found = {}
     for m in results:
         if m.name == "search_documents" and _status(m) == "success":
-            found.update({hit["source"]: hit for hit in json.loads(m.content)["results"]})
+            hits = json.loads(m.content).get("results")
+            for hit in hits if isinstance(hits, list) else []:
+                if isinstance(hit, dict) and isinstance(hit.get("source"), str) and isinstance(hit.get("text"), str):
+                    found[hit["source"]] = {"source": hit["source"], "text": hit["text"]}
     return list(found.values())
 
 
 def _approval_text(call: dict) -> str:
-    args = call["args"]
-    if call["name"] == "execute_payment":
-        inv = store.find("invoices", "invoice_id", args["invoice_id"])
-        vendor = store.find("vendors", "vendor_id", inv["vendor_id"])
-        detail = (f"pay invoice {inv['invoice_id']} for {inv['po_id']} to {vendor['name']} ({vendor['vendor_id']}), "
-                  f"{rupees(args['amount_paise'])} (mock)")
-    else:
-        detail = f"send to vendor {args['vendor_id']} (mock): {args['text']}"
+    """What the person is being asked to approve. Falls back to the raw call if records are unreadable."""
+    try:
+        args = call["args"]
+        if call["name"] == "execute_payment":
+            inv = store.find("invoices", "invoice_id", args["invoice_id"])
+            vendor = store.find("vendors", "vendor_id", inv["vendor_id"])
+            detail = (f"pay invoice {inv['invoice_id']} for {inv['po_id']} to {vendor['name']} "
+                      f"({vendor['vendor_id']}), {rupees(args['amount_paise'])} (mock)")
+        else:
+            detail = f"send to vendor {args['vendor_id']} (mock): {args['text']}"
+    except Exception as error:
+        log.warning("Could not describe pending action: %s", type(error).__name__)
+        return "A pending action could not be checked against the records. Reject it. Nothing has been executed."
     return f"Approval needed: {detail}. Nothing has been executed."
+
+
+def _held(pending: dict, reply: str) -> AgentReply:
+    """The action is still waiting for a decision."""
+    return AgentReply(intent=INTENTS.get(pending["name"], "none"), selected_tool=pending["name"],
+                      status="needs_approval", pending_action=pending, reply=reply)
 
 
 def _reply(state: dict) -> AgentReply:
@@ -80,53 +94,56 @@ def _reply(state: dict) -> AgentReply:
                       pending_action=pending, sources=sources)
 
 
-def _run(graph, payload, config) -> AgentReply:
+def _failed(graph, config) -> AgentReply:
+    """Turn any unexpected failure into a safe reply."""
     try:
-        return _reply(graph.invoke(payload, config))
-    except Exception:  # keep provider or graph details out of the reply
-        log.exception("Agent turn failed")
         state = graph.get_state(config).values
         last = (state.get("messages") or [None])[-1]
-        if isinstance(last, AIMessage) and last.tool_calls:  # never leave a call that could run later
-            refused = [ToolMessage(content="Not executed.", tool_call_id=c["id"], name=c["name"]) for c in last.tool_calls]
-            graph.update_state(config, {"messages": refused, "pending_action": None, "approved": False}, as_node="tools")
-        return AgentReply(intent="none", status="error",
-                          reply="Something went wrong. Check the records before trying again.")
+        if isinstance(last, AIMessage) and last.tool_calls and not state.get("pending_action"):
+            # Never leave a call that could run later.
+            refused = [ToolMessage(content="No result recorded.", tool_call_id=c["id"], name=c["name"])
+                       for c in last.tool_calls]
+            graph.update_state(config, {"messages": refused, "approved": False}, as_node="tools")
+    except Exception as error:
+        log.error("Could not clean up after a failure: %s", type(error).__name__)
+    return AgentReply(intent="none", status="error",
+                      reply="Something went wrong. Check the records before trying again.")
+
+
+def _safely(graph, thread_id: str, turn, *args) -> AgentReply:
+    with _LOCKS[thread_id]:
+        config = _config(thread_id)
+        try:
+            return turn(graph, config, *args)
+        except Exception as error:  # keep provider, database and graph details out of the reply and logs
+            log.error("Agent turn failed: %s", type(error).__name__)
+            return _failed(graph, config)
 
 
 def ask(graph, thread_id: str, text: str) -> AgentReply:
-    with _LOCKS[thread_id]:
-        return _ask(graph, thread_id, text)
+    return _safely(graph, thread_id, _ask, text)
 
 
 def decide(graph, thread_id: str, approve: bool, action_id: str | None = None) -> AgentReply:
-    with _LOCKS[thread_id]:
-        return _decide(graph, thread_id, approve, action_id)
+    return _safely(graph, thread_id, _decide, approve, action_id)
 
 
-def _ask(graph, thread_id: str, text: str) -> AgentReply:
-    config = _config(thread_id)
-    state = graph.get_state(config).values
-    if state.get("pending_action"):  # hold the chat until a person decides
-        pending = state["pending_action"]
-        return AgentReply(intent=INTENTS[pending["name"]], selected_tool=pending["name"], status="needs_approval",
-                          pending_action=pending,
-                          reply=f"{_approval_text(pending)} Approve or reject it first.")
-    return _run(graph, {"messages": [HumanMessage(content=text)]}, config)
+def _ask(graph, config: dict, text: str) -> AgentReply:
+    pending = graph.get_state(config).values.get("pending_action")
+    if pending:  # hold the chat until a person decides
+        return _held(pending, f"{_approval_text(pending)} Approve or reject it first.")
+    return _reply(graph.invoke({"messages": [HumanMessage(content=text)]}, config))
 
 
-def _decide(graph, thread_id: str, approve: bool, action_id: str | None) -> AgentReply:
-    config = _config(thread_id)
+def _decide(graph, config: dict, approve: bool, action_id: str | None) -> AgentReply:
     pending = graph.get_state(config).values.get("pending_action")
     if not pending:
         return AgentReply(intent="none", status="no_action", reply="There is nothing waiting for approval.")
     if action_id is not None and action_id != pending["id"]:
-        return AgentReply(intent=INTENTS[pending["name"]], selected_tool=pending["name"], status="needs_approval",
-                          pending_action=pending,
-                          reply=f"That approval was for a different action. {_approval_text(pending)}")
+        return _held(pending, f"That approval was for a different action. {_approval_text(pending)}")
     if not approve:
         reject(graph, config)
-        return AgentReply(intent=INTENTS[pending["name"]], selected_tool=pending["name"], status="rejected",
-                          reply="Okay, I won't do that.")
+        return AgentReply(intent=INTENTS.get(pending["name"], "none"), selected_tool=pending["name"],
+                          status="rejected", reply="Okay, I won't do that.")
     graph.update_state(config, {"approved": True}, as_node="agent")
-    return _run(graph, None, config)
+    return _reply(graph.invoke(None, config))
