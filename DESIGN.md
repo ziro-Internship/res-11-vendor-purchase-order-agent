@@ -58,3 +58,6 @@ One approval covers one tool call. Several risky calls in one turn are approved 
 - One approval lets every tool call in that turn run.
 - `/approve` does not check that something is pending, and has no authentication.
 - Memory is in-process, so it is lost on restart.
+
+## Implemented purchase order step (Day 14)
+`create_purchase_order(reorder_id)` replaces the planned `draft_po` and `issue_po` pair. It uses the vendor selection rule above with one change: an overdue need-by date does not block the order, it is shown as a warning to the approver. Orders are saved locally and not sent.

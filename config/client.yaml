@@ -10,3 +10,4 @@ currency: INR
 needs_approval:
   - send_message
   - execute_payment
+  - create_purchase_order

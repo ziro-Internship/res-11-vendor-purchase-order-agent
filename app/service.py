@@ -9,6 +9,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from app.graph import reject
 from app.schemas import INTENTS, AgentReply
 from app.tools import store
+from app.tools.purchasing import plan_po
 from app.tools.store import rupees
 
 log = logging.getLogger(__name__)
@@ -51,6 +52,17 @@ def _approval_text(call: dict) -> str:
     """What the person is being asked to approve. Falls back to the raw call if records are unreadable."""
     try:
         args = call["args"]
+        if call["name"] == "create_purchase_order":
+            order, problem = plan_po(args["reorder_id"])
+            if problem:
+                raise ValueError(problem)
+            vendor = store.find("vendors", "vendor_id", order["vendor_id"])
+            item = store.find("items", "item_id", order["item_id"])
+            need_by = store.find("reorders", "reorder_id", order["reorder_id"])["need_by"]
+            late = f" Warning: the need-by date {need_by} has passed." if need_by < order["po_date"] else ""
+            detail = (f"create a PO for {order['reorder_id']}: {order['qty']} x {item['name']} from {vendor['name']} "
+                      f"({vendor['vendor_id']}), total {rupees(order['total_paise'])} including GST.{late}")
+            return f"Approval needed: {detail} Nothing has been executed."
         if call["name"] == "execute_payment":
             inv = store.find("invoices", "invoice_id", args["invoice_id"])
             vendor = store.find("vendors", "vendor_id", inv["vendor_id"])

@@ -24,8 +24,10 @@ def _reply(rows: list[dict]) -> str:
 
 def _match(table: str, value: str, *fields: str) -> str:
     """Exact, case-insensitive match of value against any of the fields."""
+    from app.tools import store  # imported here because store imports this module
+
     v = value.strip().casefold()
-    return _reply([r for r in _load(table) if v and any(r[f].casefold() == v for f in fields)])
+    return _reply([r for r in store.rows(table) if v and any(r[f].casefold() == v for f in fields)])
 
 
 def _search(table: str, query: str) -> str:

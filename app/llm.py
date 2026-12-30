@@ -22,6 +22,9 @@ class OfflineLLM:
             return AIMessage(content=f"Here is what I found: {last.content}")
         text = last.content if isinstance(last, HumanMessage) else ""
         text = text if isinstance(text, str) else str(text)
+        order = re.search(r"\b(?:create|raise|make)\b.*\b(?:po|purchase order)\b.*?\b(R\d+)\b", text, re.I)
+        if order:
+            return _call("create_purchase_order", {"reorder_id": order.group(1)})
         paid = re.search(r"\bpay\s+(INV\d+)\s+(\d+)", text, re.I)
         if paid:
             return _call("execute_payment", {"invoice_id": paid.group(1), "amount_paise": int(paid.group(2))})

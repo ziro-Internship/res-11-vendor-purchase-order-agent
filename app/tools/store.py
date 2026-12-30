@@ -12,7 +12,23 @@ LOCK = threading.Lock()
 
 def find(table: str, key: str, value: str) -> dict | None:
     v = value.strip().casefold()
-    return next((r for r in procurement._load(table) if r[key].casefold() == v), None)
+    return next((r for r in rows(table) if r[key].casefold() == v), None)
+
+
+def rows(table: str) -> list[dict]:
+    """A data table, including purchase orders created while running."""
+    data = procurement._load(table)
+    if table != "purchase_orders":
+        return data
+    created = [json.loads(p.read_text(encoding="utf-8")) for p in (RUNTIME_DIR / "pos").glob("*.json")]
+    return data + sorted(created, key=lambda r: r["po_id"])
+
+
+def create_once(folder: str, name: str, row: dict) -> None:
+    """Write a new record; raises FileExistsError if it is already there."""
+    (RUNTIME_DIR / folder).mkdir(parents=True, exist_ok=True)
+    with open(RUNTIME_DIR / folder / f"{name}.json", "x", encoding="utf-8") as f:
+        json.dump(row, f)
 
 
 def read(name: str) -> list[dict]:
