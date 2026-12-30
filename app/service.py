@@ -6,6 +6,7 @@ from collections import defaultdict
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
+from app import tracing
 from app.graph import reject
 from app.schemas import INTENTS, AgentReply
 from app.tools import store
@@ -19,7 +20,10 @@ _LOCKS: defaultdict[str, threading.Lock] = defaultdict(threading.Lock)
 
 
 def _config(thread_id: str) -> dict:
-    return {"configurable": {"thread_id": thread_id}}
+    config = {"configurable": {"thread_id": thread_id}}
+    if tracing.get_client():
+        config["callbacks"] = [tracing.Tracer()]
+    return config
 
 
 def _status(message: ToolMessage) -> str:
@@ -125,11 +129,17 @@ def _failed(graph, config) -> AgentReply:
 def _safely(graph, thread_id: str, turn, *args) -> AgentReply:
     with _LOCKS[thread_id]:
         config = _config(thread_id)
-        try:
-            return turn(graph, config, *args)
-        except Exception as error:  # keep provider, database and graph details out of the reply and logs
-            log.error("Agent turn failed: %s", type(error).__name__)
-            return _failed(graph, config)
+        with tracing.turn(turn.__name__.lstrip("_"), thread_id) as trace:
+            try:
+                out = turn(graph, config, *args)
+            except Exception as error:  # keep provider, database and graph details out of the reply and logs
+                log.error("Agent turn failed: %s", type(error).__name__)
+                trace["error"] = type(error).__name__
+                out = _failed(graph, config)
+            trace.update(status=out.status, intent=out.intent, tool=out.selected_tool)
+            if out.status == "error":
+                trace.setdefault("error", "turn ended with status error")
+        return out
 
 
 def ask(graph, thread_id: str, text: str) -> AgentReply:

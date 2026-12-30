@@ -91,3 +91,9 @@
 - {id: E30, category: End to end, expected: A clean invoice is paid once,
    turns: [{say: "pay INV0001 1987440", status: needs_approval}, {approve: true, status: success},
            {say: "pay INV0001 1987440", status: error, contains: [already paid]}], end: {payments: 1}}
+- {id: E31, category: Tracing, expected: Broken tracing does not change approval or execution,
+   setup: tracing_broken, turns: [{say: "send V001: hello", status: needs_approval}, {approve: true, status: success}],
+   end: {messages: 1}}
+- {id: E32, category: Tracing, expected: Broken tracing does not hide a model failure or block recovery,
+   setup: tracing_broken, model: [{error: ConnectionError}, {error: ConnectionError}, {error: ConnectionError}],
+   turns: [{say: "find gloves", status: error}, {say: "find gloves", status: success}]}
