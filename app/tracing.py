@@ -34,6 +34,10 @@ def get_client():
                 # Own provider, so spans from other libraries are not sent along.
                 _client = Langfuse(public_key=public, secret_key=secret, timeout=5, tracer_provider=TracerProvider(),
                                    host=os.getenv("LANGFUSE_HOST") or "https://cloud.langfuse.com")
+            except ModuleNotFoundError as error:
+                # A module name is safe to log, and says what to install.
+                log.warning("Tracing disabled: module '%s' is not installed. "
+                            "Run: python -m pip install -r requirements.txt", error.name)
             except Exception as error:
                 log.warning("Tracing disabled: %s", type(error).__name__)
     return _client

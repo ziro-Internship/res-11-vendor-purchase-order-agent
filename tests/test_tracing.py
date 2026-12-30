@@ -15,6 +15,15 @@ from evals.run_evals import load_cases, run_case
 SECRET = "sk-lf-test-secret"
 
 
+def require_tracing_packages():
+    """Fail with the fix, rather than with an empty export."""
+    try:
+        import langfuse  # noqa: F401
+        import opentelemetry.sdk.trace  # noqa: F401
+    except ModuleNotFoundError as error:
+        pytest.fail(f"'{error.name}' is not installed. Run: python -m pip install -r requirements.txt", pytrace=False)
+
+
 @pytest.fixture(autouse=True)
 def fresh_client():
     tracing.reset()
@@ -25,6 +34,7 @@ def fresh_client():
 @pytest.fixture
 def server(monkeypatch):
     """A local stand-in for Langfuse that keeps what was sent to it."""
+    require_tracing_packages()
     bodies = []
 
     class Handler(BaseHTTPRequestHandler):
@@ -51,6 +61,14 @@ def server(monkeypatch):
 def sent(bodies) -> bytes:
     tracing.flush()
     return b"".join(bodies)
+
+
+def test_missing_package_is_named_in_the_log(monkeypatch, caplog):
+    monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", "pk")
+    monkeypatch.setenv("LANGFUSE_SECRET_KEY", SECRET)
+    monkeypatch.setitem(__import__("sys").modules, "langfuse", None)
+    assert tracing.get_client() is None
+    assert "module 'langfuse' is not installed" in caplog.text and SECRET not in caplog.text
 
 
 def test_off_without_keys():
@@ -104,13 +122,16 @@ def test_errors_are_traced_by_type_only(server):
 def test_eval_case_id_is_recorded(server):
     case = next(c for c in load_cases() if c["id"] == "E01")
     assert run_case(case) == []
-    assert b"E01" in sent(server)
+    data = sent(server)
+    assert b"eval_case" in data and b"E01" in data
 
 
 def test_unreachable_host_does_not_break_the_agent(monkeypatch):
     monkeypatch.setenv("LANGFUSE_PUBLIC_KEY", f"pk-{uuid.uuid4().hex}")
     monkeypatch.setenv("LANGFUSE_SECRET_KEY", SECRET)
     monkeypatch.setenv("LANGFUSE_HOST", "http://127.0.0.1:9")
+    require_tracing_packages()
+    assert tracing.get_client() is not None
     graph = build_graph()
     assert ask(graph, "t", "send V001: hello").status == "needs_approval"
     assert decide(graph, "t", True).status == "success"
