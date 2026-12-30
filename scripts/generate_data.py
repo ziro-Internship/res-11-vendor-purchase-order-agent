@@ -49,7 +49,7 @@ def build(seed: int = 42) -> tuple[dict, list]:
                              "approved": i % 7 != 0})
     for i, (name, unit, rate, _) in enumerate(ITEMS, 1):
         t["items"].append({"item_id": f"I{i:03d}", "name": name, "unit": unit, "gst_rate_pct": rate})
-    for item, (*_, price) in zip(t["items"], ITEMS):
+    for item, (*_, price) in zip(t["items"], ITEMS, strict=True):
         for v in rng.sample(t["vendors"], 6):
             t["quotes"].append({"quote_id": f"Q{len(t['quotes']) + 1:04d}", "vendor_id": v["vendor_id"], "item_id": item["item_id"],
                                 "unit_price_paise": price * rng.randrange(85, 121) // 100, "lead_days": rng.randint(1, 10),

@@ -2,10 +2,11 @@
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, StrictBool
+from pydantic import BaseModel, Field, StrictBool, field_validator
 
 from app.graph import build_graph
 from app.memory import sqlite_memory
@@ -26,13 +27,37 @@ def web_chat():
         "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'"})
 
 
-class ChatIn(BaseModel):
+@app.exception_handler(RequestValidationError)
+async def invalid_request(_: Request, error: RequestValidationError):
+    # Don't echo the input back: it may be huge, private or impossible to encode.
+    detail = [{"type": e["type"], "loc": [p for p in e["loc"] if isinstance(p, int) or p.isascii()],
+               "msg": e["msg"]} for e in error.errors()]
+    return JSONResponse({"detail": detail}, status_code=422)
+
+
+class TextIn(BaseModel):
     thread_id: str = Field(min_length=1, max_length=100)
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def valid_text(cls, value):
+        if isinstance(value, str) and any("\ud800" <= c <= "\udfff" for c in value):
+            raise ValueError("text contains invalid Unicode")
+        return value
+
+    @field_validator("thread_id")
+    @classmethod
+    def not_blank(cls, value):
+        if not value.strip():
+            raise ValueError("thread_id must not be blank")
+        return value
+
+
+class ChatIn(TextIn):
     message: str = Field(min_length=1, max_length=4000)
 
 
-class ApproveIn(BaseModel):
-    thread_id: str = Field(min_length=1, max_length=100)
+class ApproveIn(TextIn):
     approve: StrictBool
     action_id: str | None = Field(default=None, max_length=200)  # pending_action.id
 

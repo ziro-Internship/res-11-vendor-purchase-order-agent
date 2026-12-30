@@ -48,4 +48,5 @@ def get_llm():
         return OfflineLLM()
     from langchain.chat_models import init_chat_model
 
-    return init_chat_model(model, temperature=0)
+    # app/retry.py does the retrying. For Gemini 1 means a single attempt; some providers allow one retry.
+    return init_chat_model(model, temperature=0, timeout=25, max_retries=1)
