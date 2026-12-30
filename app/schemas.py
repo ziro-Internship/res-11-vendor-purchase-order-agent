@@ -7,7 +7,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
 
-Intent = Literal["lookup", "search", "document", "schedule", "message", "payment", "none"]
+Intent = Literal["lookup", "search", "document", "schedule", "message", "payment", "purchase", "none"]
 Status = Literal["success", "error", "not_found", "needs_approval", "rejected", "no_action"]
 
 INTENTS: dict[str, Intent] = {
@@ -15,7 +15,7 @@ INTENTS: dict[str, Intent] = {
     "search_vendors": "search", "search_items": "search", "search_documents": "search",
     "generate_po_document": "document", "invoice_summary": "document", "delivery_report": "document",
     "create_delivery_event": "schedule", "search_delivery_events": "schedule",
-    "send_message": "message", "execute_payment": "payment",
+    "create_purchase_order": "purchase", "send_message": "message", "execute_payment": "payment",
 }
 
 

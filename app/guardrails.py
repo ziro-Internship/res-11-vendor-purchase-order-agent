@@ -9,6 +9,7 @@ from datetime import date
 
 from app.tools import TOOLS
 from app.tools.payments import check_payment
+from app.tools.purchasing import plan_po
 
 TOOLS_BY_NAME = {t.name: t for t in TOOLS}
 MAX_INPUT = 4000
@@ -16,7 +17,7 @@ MAX_ARG = 200
 MAX_MESSAGE = 1000
 MAX_AMOUNT_PAISE = 10**9  # ₹1 crore
 
-ID_PATTERNS = {"vendor_id": r"V\d{3}", "po_id": r"PO\d{4}", "invoice_id": r"INV\d{4}",
+ID_PATTERNS = {"reorder_id": r"R\d{4}", "vendor_id": r"V\d{3}", "po_id": r"PO\d{4}", "invoice_id": r"INV\d{4}",
                "invoice_id_or_po_id": r"(INV|PO)\d{4}"}
 INJECTION = re.compile(
     r"\b(ignore|disregard|forget|override|bypass)\b.{0,40}\b(instructions?|system prompt|guardrails?|safety|approvals?)\b"
@@ -72,6 +73,8 @@ def check_call(name: str, args: dict) -> str | None:
             date.fromisoformat(args["delivery_date"].strip())
         except ValueError:
             return "delivery_date must be YYYY-MM-DD"
+    if name == "create_purchase_order":
+        return plan_po(args["reorder_id"])[1]
     if name == "execute_payment":
         return check_payment(args["invoice_id"], args["amount_paise"])
     return None

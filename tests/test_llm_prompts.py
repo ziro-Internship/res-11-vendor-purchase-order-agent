@@ -22,6 +22,7 @@ ARGS = {
     "send_message": {"vendor_id": "V001", "text": "Hi"},
     "execute_payment": {"invoice_id": "INV0001", "amount_paise": 1987440},
     "search_documents": {"query": "held invoices"},
+    "create_purchase_order": {"reorder_id": "R0081"},
 }
 
 

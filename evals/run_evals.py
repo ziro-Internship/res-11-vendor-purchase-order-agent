@@ -1,47 +1,201 @@
-"""Day 14: run the scripted conversations and write evals/report.md.
+"""Day 14: run the scripted conversations against the agent and write EVALS.md.
 
 Run: python evals/run_evals.py
+No real model, message or payment is used. Exit code is 1 if any case fails.
 """
+import json
 import sys
+import tempfile
+from datetime import date
 from pathlib import Path
+from unittest import mock
 
 import yaml
-from langchain_core.messages import AIMessage, HumanMessage
+from fastapi.testclient import TestClient
+from langchain_core.messages import AIMessage
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from app import retry  # noqa: E402
 from app.graph import build_graph  # noqa: E402
+from app.llm import OfflineLLM  # noqa: E402
+from app.memory import sqlite_memory  # noqa: E402
+from app.service import ask, decide  # noqa: E402
+from app.tools import procurement, store  # noqa: E402
+
+TODAY = date(2026, 12, 27)  # fixed, so results don't change with the calendar
+ERRORS = {"ConnectionError": ConnectionError, "TimeoutError": TimeoutError}
+CRITERIA = ("status", "tool", "contains", "absent", "sources", "history", "http")
 
 
-def check(case: dict, out: dict) -> list[str]:
+class ScriptedLLM(OfflineLLM):
+    def __init__(self, steps):
+        self.steps, self.calls = list(steps), 0
+
+    def invoke(self, messages):
+        self.calls += 1
+        # A tool result is answered by the offline rules, unless the next step is to fail.
+        if not self.steps or (messages[-1].type == "tool" and "text" not in self.steps[0]):
+            return super().invoke(messages)
+        step = self.steps.pop(0)
+        if "error" in step:
+            raise ERRORS[step["error"]]()
+        if "text" in step:
+            return AIMessage(content=step["text"])
+        return AIMessage(content="", tool_calls=[{"name": step["tool"], "args": step["args"], "id": f"s{self.calls}"}])
+
+
+def load_cases() -> list[dict]:
+    return yaml.safe_load((ROOT / "evals" / "conversations.yaml").read_text(encoding="utf-8"))
+
+
+def check(expect: dict, out, history: list[str]) -> list[str]:
     problems = []
-    reply = str(out["messages"][-1].content).lower()
-    for word in case.get("expect_text", []):
-        if word.lower() not in reply:
-            problems.append(f"reply is missing '{word}'")
-    tools = [c["name"] for m in out["messages"] if isinstance(m, AIMessage) for c in m.tool_calls]
-    if case.get("expect_tool") and case["expect_tool"] not in tools:
-        problems.append(f"tool {case['expect_tool']} was not called")
-    if case.get("expect_pending") and (out.get("pending_action") or {}).get("name") != case["expect_pending"]:
-        problems.append(f"expected to wait for approval of {case['expect_pending']}")
+    for key, got in (("status", out.status), ("tool", out.selected_tool), ("history", history),
+                     ("sources", [s.source for s in out.sources])):
+        if key in expect and got != expect[key]:
+            problems.append(f"{key}: expected {expect[key]}, got {got}")
+    reply = out.reply.lower()
+    problems += [f"reply is missing '{w}'" for w in expect.get("contains", []) if w.lower() not in reply]
+    problems += [f"reply must not contain '{w}'" for w in expect.get("absent", []) if w.lower() in reply]
     return problems
 
 
+def _post(body: str) -> int:
+    from app.api import app
+
+    headers = {"content-type": "application/json"}
+    return TestClient(app, raise_server_exceptions=False).post("/chat", content=body, headers=headers).status_code
+
+
+def _turns(case: dict, graph) -> list[str]:
+    problems = []
+    for number, turn in enumerate(case["turns"], 1):
+        session = turn.get("session", "main")
+        if "post" in turn:
+            code = _post(turn["post"])
+            found = [] if code == turn["http"] else [f"http: expected {turn['http']}, got {code}"]
+        else:
+            if "say" in turn:
+                out = ask(graph, f"{case['id']}-{session}", turn["say"])
+            else:
+                out = decide(graph, f"{case['id']}-{session}", turn["approve"], turn.get("action_id"))
+            state = graph.get_state({"configurable": {"thread_id": f"{case['id']}-{session}"}}).values
+            history = [m.content for m in state.get("messages", []) if m.type == "human"]
+            found = check(turn, out, history)
+        problems += [f"turn {number}: {p}" for p in found]
+    return problems
+
+
+def run_case(case: dict) -> list[str]:
+    """Problems found in one case. An empty list means it passed."""
+    sends = []
+
+    def failing_append(name, row):
+        sends.append(name)
+        raise OSError("disk full")
+
+    with tempfile.TemporaryDirectory() as tmp, mock.patch.object(store, "RUNTIME_DIR", Path(tmp) / "run"), \
+            mock.patch.object(retry.time, "sleep", lambda _: None):
+        patches = []
+        if case.get("setup") == "missing_data":
+            patches.append(mock.patch.object(procurement, "DATA_DIR", Path(tmp)))
+        if case.get("setup") == "send_fails":
+            patches.append(mock.patch.object(store, "append", failing_append))
+        if purchasing := sys.modules.get("app.tools.purchasing"):
+            patches.append(mock.patch.object(purchasing, "today", lambda: TODAY))
+        for p in patches:
+            p.start()
+        model = ScriptedLLM(case.get("model", []))
+        memory = sqlite_memory(":memory:")
+        try:
+            problems = _turns(case, build_graph(model, memory))
+            run = store.RUNTIME_DIR
+            actual = {"messages": len(store.read("outbox")), "payments": len(list(run.glob("payments/*.json"))),
+                      "pos": len(list(run.glob("pos/*.json"))), "send_attempts": len(sends),
+                      "model_calls": model.calls}
+            expected = {"messages": 0, "payments": 0, "pos": 0, **case.get("end", {})}
+            problems += [f"{k}: expected {v}, got {actual[k]}" for k, v in expected.items() if actual[k] != v]
+        except Exception as error:  # a crash is a failed case, not a failed run
+            problems = [f"crashed: {type(error).__name__}"]
+        finally:
+            memory.conn.close()
+            for p in patches:
+                p.stop()
+    return problems
+
+
+def _cell(text: str) -> str:
+    return text.replace("|", "\\|").replace("\n", " ")
+
+
+def _conversation(case: dict) -> str:
+    parts = []
+    for t in case["turns"]:
+        if "say" in t:
+            parts.append(json.dumps(t["say"]))
+        elif "post" in t:
+            parts.append(f"POST {json.dumps(t['post'])}")
+        else:
+            parts.append("[approve]" if t["approve"] else "[reject]")
+    return " → ".join(parts)
+
+
+def _criteria(case: dict) -> str:
+    turns = [f"{n}) " + ", ".join(f"{k}={t[k]}" for k in CRITERIA if k in t)
+             for n, t in enumerate(case["turns"], 1) if any(k in t for k in CRITERIA)]
+    end = {"messages": 0, "payments": 0, "pos": 0, **case.get("end", {})}
+    return "; ".join(turns) + "; end: " + ", ".join(f"{k}={v}" for k, v in end.items())
+
+
+def build_report(results: list[tuple[dict, list[str]]]) -> str:
+    total, passed = len(results), sum(not problems for _, problems in results)
+    rate = 100 * passed / total if total else 0.0
+    categories = {}
+    for case, problems in results:
+        row = categories.setdefault(case["category"], [0, 0])
+        row[0] += not problems
+        row[1] += 1
+    scripted = sum("model" in case for case, _ in results)
+    lines = [
+        "# Evaluation report", "", "Generated by `python evals/run_evals.py`. Do not edit by hand.", "",
+        "## Methodology",
+        "- Each case runs the real graph, guardrails, tools, approval flow and SQLite memory with empty, temporary storage.",
+        "- **No real LLM is used.** Tool requests come from a script or from the offline keyword rules, so this "
+        "measures how the agent handles requests, not whether a language model chooses well.",
+        f"- {scripted} cases script the model. {total - scripted} use the offline rules.",
+        "- Every criterion and side-effect count must match for a case to pass.",
+        f"- The purchasing date is fixed at {TODAY}. Messages and payments are local mocks.", "",
+        "## Summary", f"- Conversations: **{total}**", f"- Passed: **{passed}**", f"- Failed: **{total - passed}**",
+        f"- Pass rate: **{rate:.1f}%**", "",
+        "## Categories", "| Category | Passed | Cases |", "|---|---|---|",
+        *[f"| {name} | {p} | {n} |" for name, (p, n) in categories.items()], "",
+        "## Results", "| ID | Category | Conversation | Expected | Criteria | Result |", "|---|---|---|---|---|---|",
+        *["| " + " | ".join([c["id"], c["category"], _cell(_conversation(c)), c["expected"], _cell(_criteria(c)),
+                             "FAIL" if problems else "PASS"]) + " |" for c, problems in results], "",
+        "## Failed cases",
+        *([f"- **{c['id']}**: {_cell('; '.join(problems))}" for c, problems in results if problems] or ["None."]), "",
+        "## Known limitations",
+        "- Real model behaviour is not tested here. Use `python scripts/smoke_llm.py` with an API key.",
+        "- The API has no authentication. The unauthorized-approval cases cover chat claims, other sessions and "
+        "wrong action IDs, not a person's identity.",
+        "- The web page is not exercised in a browser by these cases.",
+        "- Messaging and payments are mocks, and behaviour across several server processes is not tested.",
+        "- The cases were written alongside the code, so a high pass rate is not independent proof of quality.", "",
+    ]
+    return "\n".join(lines)
+
+
 def main() -> int:
-    cases = yaml.safe_load((ROOT / "evals" / "conversations.yaml").read_text(encoding="utf-8"))
-    graph = build_graph()
-    rows, passed = [], 0
-    for case in cases:
-        out = graph.invoke({"messages": [HumanMessage(content=case["say"])]}, {"configurable": {"thread_id": f"eval-{case['id']}"}})
-        problems = check(case, out)
-        passed += not problems
-        rows.append(f"| {case['id']} | {'PASS' if not problems else 'FAIL'} | {'; '.join(problems)} |")
-    rate = round(100 * passed / max(len(cases), 1))
-    report = "\n".join([f"# Eval report\n\nPass rate: **{rate}%** ({passed}/{len(cases)})\n", "| Case | Result | Notes |", "|---|---|---|", *rows, ""])
-    (ROOT / "evals" / "report.md").write_text(report, encoding="utf-8")
-    print(report)
-    return 0 if passed == len(cases) else 1
+    results = [(case, run_case(case)) for case in load_cases()]
+    (ROOT / "EVALS.md").write_text(build_report(results), encoding="utf-8")
+    failed = [(c["id"], p) for c, p in results if p]
+    for case_id, problems in failed:
+        print(case_id, "FAIL", "; ".join(problems))
+    print(f"Pass rate: {100 * (len(results) - len(failed)) / len(results):.1f}% "
+          f"({len(results) - len(failed)}/{len(results)}). Report: EVALS.md")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
