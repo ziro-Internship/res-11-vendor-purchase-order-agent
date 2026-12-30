@@ -4,6 +4,7 @@ Run: python evals/run_evals.py
 No real model, message or payment is used. Exit code is 1 if any case fails.
 """
 import json
+import os
 import sys
 import tempfile
 from datetime import date
@@ -111,7 +112,10 @@ def _run_case(case: dict) -> list[str]:
 
     with tempfile.TemporaryDirectory() as tmp, mock.patch.object(store, "RUNTIME_DIR", Path(tmp) / "run"), \
             mock.patch.object(retry.time, "sleep", lambda _: None):
-        patches = []
+        # E22 imports app.api, which opens its database at import and keeps it open. Without this the file
+        # would be inside the temp folder, and Windows cannot delete an open file. It also keeps a local
+        # .env from giving that app a real model.
+        patches = [mock.patch.dict(os.environ, {"MEMORY_DB": ":memory:", "LLM_MODEL": ""})]
         if case.get("setup") == "missing_data":
             patches.append(mock.patch.object(procurement, "DATA_DIR", Path(tmp)))
         if case.get("setup") == "send_fails":
