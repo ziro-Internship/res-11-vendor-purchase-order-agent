@@ -27,7 +27,15 @@ from app.service import ask, decide  # noqa: E402
 from app.tools import procurement, purchasing, store  # noqa: E402
 
 TODAY = date(2026, 12, 27)  # fixed, so results don't change with the calendar
-ERRORS = {"ConnectionError": ConnectionError, "TimeoutError": TimeoutError}
+class InjectedConnectionError(ConnectionError):
+    """Raised on purpose by a case. The name shows in logs, so it isn't mistaken for a real outage."""
+
+
+class InjectedTimeoutError(TimeoutError):
+    """Raised on purpose by a case."""
+
+
+ERRORS = {"ConnectionError": InjectedConnectionError, "TimeoutError": InjectedTimeoutError}
 CRITERIA = ("status", "tool", "contains", "absent", "sources", "history", "http")
 
 
@@ -35,7 +43,7 @@ class BrokenTracer:
     """A tracing client that fails on every call."""
 
     def start_observation(self, **_):
-        raise ConnectionError
+        raise InjectedConnectionError
 
 
 class ScriptedLLM(OfflineLLM):

@@ -10,6 +10,7 @@ import logging
 import os
 from contextlib import contextmanager
 from contextvars import ContextVar
+from urllib.parse import urlsplit
 
 from langchain_core.callbacks import BaseCallbackHandler
 
@@ -18,6 +19,23 @@ _current: ContextVar = ContextVar("span", default=None)
 _case: ContextVar = ContextVar("eval_case", default=None)
 _client = None
 _ready = False
+
+
+def base_url() -> str:
+    """The Langfuse server address, tidied: no quotes, trailing slash or API path."""
+    raw = (os.getenv("LANGFUSE_HOST") or os.getenv("LANGFUSE_BASE_URL") or "").strip().strip("\"'")
+    if not raw:
+        return "https://cloud.langfuse.com"
+    if "://" not in raw:
+        log.warning("LANGFUSE_HOST has no http:// or https://; assuming https://")
+        raw = f"https://{raw}"
+    return raw.split("/api/public")[0].rstrip("/")
+
+
+def safe_url(url: str) -> str:
+    """Address for logs, without any user name, password, path or query."""
+    parts = urlsplit(url)
+    return f"{parts.scheme}://{parts.hostname}" + (f":{parts.port}" if parts.port else "")
 
 
 def get_client():
@@ -33,7 +51,8 @@ def get_client():
 
                 # Own provider, so spans from other libraries are not sent along.
                 _client = Langfuse(public_key=public, secret_key=secret, timeout=5, tracer_provider=TracerProvider(),
-                                   host=os.getenv("LANGFUSE_HOST") or "https://cloud.langfuse.com")
+                                   # base_url, because the SDK lets LANGFUSE_BASE_URL override `host`.
+                                   base_url=base_url())
             except ModuleNotFoundError as error:
                 # A module name is safe to log, and says what to install.
                 log.warning("Tracing disabled: module '%s' is not installed. "
@@ -52,7 +71,7 @@ def _try(fn):
     try:
         return fn()
     except Exception as error:
-        log.warning("Tracing failed: %s", type(error).__name__)
+        log.warning("Langfuse SDK call failed: %s", type(error).__name__)
         return None
 
 
