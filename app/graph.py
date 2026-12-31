@@ -24,6 +24,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
 
+from app import tracing
 from app.guardrails import check_call, check_input
 from app.llm import get_llm
 from app.prompts import load_system_prompt
@@ -68,7 +69,8 @@ def _recent(messages):
 
 
 def build_graph(llm=None, checkpointer=None):
-    model = (llm or get_llm()).bind_tools(TOOLS)
+    llm_used = llm or get_llm()
+    model = llm_used.bind_tools(TOOLS)
 
     def begin(state: AgentState):
         """Reset per-turn state and close any tool call left unanswered."""
@@ -88,7 +90,8 @@ def build_graph(llm=None, checkpointer=None):
         steps = state.get("steps", 0) + 1
         try:
             prompt = [SystemMessage(content=load_system_prompt()), *_recent(state["messages"])]
-            reply = call_with_retry(lambda: model.invoke(prompt))
+            with tracing.span("llm", "generation", step=steps, model=type(llm_used).__name__):
+                reply = call_with_retry(lambda: model.invoke(prompt))
         except Exception as error:
             log.error("LLM call failed: %s", type(error).__name__)
             return {"steps": steps, "error": "model"}

@@ -217,3 +217,11 @@ The project will be developed incrementally, with each procurement workflow impl
 ---
 
 *Developed as part of the Ziro Internship — RES-11 Vendor Purchase Order Agent.*
+
+## Tracing (optional)
+Install dependencies into the same Python that runs the tests, then run them through it:
+```bash
+python -m pip install -r requirements.txt
+python -m pytest
+```
+The tracing tests need `langfuse` and `opentelemetry-sdk`. To send traces, set the three `LANGFUSE_*` values from `.env.example`.
