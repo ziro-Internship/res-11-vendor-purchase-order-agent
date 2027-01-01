@@ -1,0 +1,13 @@
+name: docker
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull the official base image
+        run: docker pull python:3.12-slim
+      - name: App container
+        run: python3 scripts/verify_deployment.py
+      - name: HTTPS and password
+        run: python3 scripts/verify_deployment.py --proxy
