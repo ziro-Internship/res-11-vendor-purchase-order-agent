@@ -225,3 +225,121 @@ python -m pip install -r requirements.txt
 python -m pytest
 ```
 The tracing tests need `langfuse` and `opentelemetry-sdk`. To send traces, set the three `LANGFUSE_*` values from `.env.example`.
+
+## Docker deployment
+
+**Needs:** Docker Engine with Compose 2.24 or newer, and internet access to build.
+
+### Set up and start
+```bash
+cp .env.example .env            # optional: without it the agent runs in offline mode
+docker compose up -d --build
+docker compose ps               # STATUS shows "healthy" after about 30 seconds
+curl http://127.0.0.1:8000/health
+```
+Open http://127.0.0.1:8000 for the web chat.
+
+For a real model set all three in `.env`, then rebuild:
+```
+LLM_MODEL=google_genai:gemini-2.5-flash
+LLM_PACKAGE=langchain-google-genai
+GOOGLE_API_KEY=your-key
+```
+If `LLM_MODEL` is set without the matching `LLM_PACKAGE`, the container restarts in a loop.
+
+### Endpoints
+| Method and path | Purpose |
+|---|---|
+| `GET /` | Web chat |
+| `GET /health` | Health check |
+| `POST /chat` | `{"thread_id": "...", "message": "..."}` |
+| `POST /approve` | `{"thread_id": "...", "approve": true, "action_id": "..."}` |
+| `GET /docs` | API documentation |
+
+### Logs, check, stop
+```bash
+docker compose logs -f agent
+docker compose exec agent python scripts/check_tracing.py   # if Langfuse keys are set
+docker compose down             # keeps the data
+docker compose down -v          # also DELETES chat memory and mock records
+```
+
+### Demo server
+1. Install Docker on the server and clone this repository.
+2. Create `.env` on the server itself (`chmod 600 .env`). Never commit or copy it into the image.
+3. Run `docker compose up -d --build` and check `docker compose ps`.
+4. From your own computer open a tunnel, then browse to http://127.0.0.1:8000:
+   ```bash
+   ssh -L 8000:127.0.0.1:8000 user@your-server
+   ```
+To give others a URL, put a reverse proxy with HTTPS **and a password** in front. Do not set `BIND_ADDRESS=0.0.0.0` on a public server without that: anyone who can reach the app can approve actions.
+
+### Limitations
+- No login or HTTPS built in. Payments and messages are mocks.
+- Run one container only; approval locks are per process.
+- A Langfuse server on the host is not reachable as `localhost` from inside the container.
+- Data lives in the `agent-data` volume. Back it up if it matters.
+
+## Verifying the deployment
+
+### Windows Docker Desktop
+Start Docker Desktop (Linux containers), then in PowerShell from the repository folder:
+```powershell
+python scripts/verify_deployment.py
+python scripts/verify_deployment.py --proxy
+```
+Only Python's standard library is needed. Ports 18000, 18080 and 18443 must be free.
+
+### Official base image
+```powershell
+docker pull python:3.12-slim
+docker compose build --pull --no-cache
+```
+The `docker` GitHub workflow also runs both checks on the official image for every push.
+
+### Real LLM (billable)
+Set `LLM_MODEL` and the matching key in `.env`, and install the provider package.
+```powershell
+python -m pip install -r requirements.txt langchain-google-genai
+$env:RUN_INTEGRATION="1"; python -m pytest tests/integration -v -rs; Remove-Item Env:RUN_INTEGRATION
+```
+On Linux or macOS: `RUN_INTEGRATION=1 python -m pytest tests/integration -v -rs`.
+
+### Real LLM and Langfuse from inside the container
+Set `LLM_MODEL`, `LLM_PACKAGE`, the model key and the three `LANGFUSE_*` values in `.env`.
+```bash
+docker compose up -d --build
+docker compose exec agent python scripts/verify_live.py
+```
+It passes only if a real model chose the tool **and** Langfuse returns that request's trace with the turn, agent node, model call and tool call.
+
+## Public demo on a Linux VM
+You need a VM, a domain name whose DNS A record points to it, and ports 80 and 443 open. Keep port 8000 closed.
+```bash
+# Install Docker Engine and the Compose plugin: https://docs.docker.com/engine/install/
+git clone https://github.com/ziro-Internship/res-11-vendor-purchase-order-agent.git
+cd res-11-vendor-purchase-order-agent
+cp .env.example .env && cp proxy.env.example proxy.env
+chmod 600 .env proxy.env
+docker run --rm -it caddy:2 caddy hash-password    # paste the result into proxy.env, in single quotes
+nano .env proxy.env
+docker compose --env-file .env --env-file proxy.env -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+Check from another computer:
+```bash
+curl -i https://YOUR_DOMAIN/health            # 401 without the password
+curl -u demo https://YOUR_DOMAIN/health       # 200 after entering it
+curl -m 5 http://YOUR_DOMAIN:8000/health      # must fail
+```
+Use the same `--env-file` and `-f` options for `ps`, `logs` and `down`. Everyone with the password shares one level of access and can approve actions.
+
+### Troubleshooting
+| Symptom | Fix |
+|---|---|
+| `Cannot connect to the Docker daemon` | Start Docker Desktop, or `sudo systemctl start docker` |
+| `port is already allocated` | Stop whatever uses the port, or set `APP_PORT` |
+| Container keeps restarting | `docker compose logs agent`; usually `LLM_MODEL` set without `LLM_PACKAGE` |
+| `.env` changes ignored | `docker compose up -d --force-recreate` (add `--build` if `LLM_PACKAGE` changed) |
+| Password always refused | `BASIC_AUTH_HASH` must be in single quotes |
+| No certificate | Check DNS and ports 80/443, then `logs caddy` |
+| `Langfuse: FAIL` | `docker compose exec agent python scripts/check_tracing.py` |

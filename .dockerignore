@@ -1,0 +1,13 @@
+# Ignore everything, then allow only what the Dockerfile copies. Keeps .env and local data out of the image.
+*
+!requirements.txt
+!app
+!config
+!data
+!web
+!scripts
+**/__pycache__
+**/*.pyc
+**/.env*
+**/*.db
+**/*.db-*

@@ -1,7 +1,30 @@
 services:
   agent:
-    build: .
+    build:
+      context: .
+      args:
+        LLM_PACKAGE: ${LLM_PACKAGE:-}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Fixed here so a local .env cannot move data off the volume.
+      RUNTIME_DIR: /app/runtime
+      MEMORY_DB: /app/runtime/memory.db
     ports:
-      - "8000:8000"
-    env_file: .env
+      # The API has no login, so it is reachable only from this machine by default.
+      - "${BIND_ADDRESS:-127.0.0.1}:${APP_PORT:-8000}:8000"
+    volumes:
+      - agent-data:/app/runtime
     restart: unless-stopped
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  agent-data:

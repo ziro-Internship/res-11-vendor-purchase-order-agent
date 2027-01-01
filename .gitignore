@@ -20,3 +20,4 @@ venv/
 runtime/
 evals/report.md
 *.log
+proxy.env
